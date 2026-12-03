@@ -5,6 +5,7 @@
  function markdown(report,lang='ar'){
    const t=messages[lang],lines=['# '+t.title,'',report['project_name_'+lang]||'','',t.disclaimer,'',t.draft,'',t.planning,''];
    if(report.blocked)return [...lines,t.blocked,report.reason||''].join('\n');
+   if(report.guided)lines.push(lang==='ar'?'النطاق: القياسات المدخلة في المحادثة فقط. البنود التي لم تُدخل، ومنها البروزات والسطح ومسافات الارتحال والتهوية، تحتاج مراجعة.':'Scope: measurements supplied in the chat only. Unentered items, including projections, roof, travel distances and ventilation, require review.','');
    lines.push(t.gate+': '+report.gate['message_'+lang],JSON.stringify(report.gate.measured),report.gate['warning_'+lang],'',t.count+': '+report.violations.length,
      (lang==='ar'?'حرجة':'Critical')+': '+report.counts.critical+'; '+(lang==='ar'?'رئيسية':'Major')+': '+report.counts.major+'; '+(lang==='ar'?'بسيطة':'Minor')+': '+report.counts.minor,'');
    if(!report.fire_executed)lines.push(t.skip+' — '+report.fire_skip_reason,'');

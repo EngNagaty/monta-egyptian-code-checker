@@ -14,17 +14,26 @@
    }
    function preview(violationId){
      const violation=report.violations.find(v=>v.violation_id===violationId);
-     if(!violation?.fix)throw Error('No deterministic fix proposal');
-     const token=uid(),proposal={token,violation_id:violationId,rule_id:violation.rule_id,...clone(violation.fix),
+     if(!violation)throw Error('Finding is unavailable');
+     const reviewOnly=!violation.fix;
+     const fix=violation.fix||{unique_id:violation.element_unique_id,id_loss_warning:false,
+       changes:violation.evidence.map(item=>({field:item.field,before:item.measured,after:item.required,unit:item.unit}))};
+     const token=uid(),proposal={token,violation_id:violationId,rule_id:violation.rule_id,...clone(fix),reviewOnly,
        element_ar:violation.element_description,element_en:violation.element_description_en,level:violation.level,
        illustrative,requires_approval:true};
-     pending.set(token,proposal);append('fix_preview',{rule_id:proposal.rule_id,element_unique_id:proposal.unique_id,proposal:proposal.changes});
+     pending.set(token,proposal);append('fix_preview',{rule_id:proposal.rule_id,element_unique_id:proposal.unique_id,violation_id:violationId,proposal:proposal.changes,review_only:reviewOnly});
      return clone(proposal);
    }
    function approve(token,actor){
      if(typeof actor!=='string'||!actor.trim())throw Error('Actor required');
      if(!illustrative||report.blocked)throw Error('Model editing unavailable');
      const proposal=pending.get(token);if(!proposal)throw Error('Preview missing or stale');
+     if(proposal.reviewOnly){
+       pending.delete(token);
+       append('fix_approved',{rule_id:proposal.rule_id,element_unique_id:proposal.unique_id,violation_id:proposal.violation_id,
+         decision:'approved',review_only:true,changes:proposal.changes},actor.trim());
+       return clone(report);
+     }
      const candidate=clone(project),collection=candidate[proposal.collection];
      const target=Array.isArray(collection)?collection.find(el=>el.unique_id===proposal.unique_id):collection;
      if(!target||target.unique_id!==proposal.unique_id)throw Error('Element no longer exists');
@@ -33,7 +42,7 @@
        target[change.field]=change.after;
      }
      const transactionId=uid();undo.push({before:clone(project),transactionId});project=candidate;pending.clear();
-     append('fix_approved',{transaction_id:transactionId,rule_id:proposal.rule_id,element_unique_id:proposal.unique_id,changes:proposal.changes,decision:'approved',
+     append('fix_approved',{transaction_id:transactionId,rule_id:proposal.rule_id,element_unique_id:proposal.unique_id,violation_id:proposal.violation_id,changes:proposal.changes,decision:'approved',
        id_loss_warning:proposal.id_loss_warning,applied_to:'illustrative-json-only'},actor.trim());
      append('change_applied',{transaction_id:transactionId,element_unique_id:proposal.unique_id,changes:proposal.changes},actor.trim());
      run(actor.trim());return clone(report);
@@ -41,7 +50,7 @@
    function decline(token,actor){
      const proposal=pending.get(token);if(!proposal)throw Error('Preview missing or stale');
      if(typeof actor!=='string'||!actor.trim())throw Error('Actor required');
-     pending.delete(token);append('fix_declined',{rule_id:proposal.rule_id,element_unique_id:proposal.unique_id,decision:'declined'},actor.trim());
+     pending.delete(token);append('fix_declined',{rule_id:proposal.rule_id,element_unique_id:proposal.unique_id,violation_id:proposal.violation_id,decision:'declined',review_only:proposal.reviewOnly},actor.trim());
    }
    function undoLast(actor){
      if(typeof actor!=='string'||!actor.trim())throw Error('Actor required');

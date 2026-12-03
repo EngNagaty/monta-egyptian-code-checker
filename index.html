@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-wu93cKhRBrKv2mAGVvvgcPph0RxzMs48+KG15hAHHbI=' 'sha256-qYvPdKgio3+OW6aAQv85Z/42YJXEk9nw62fHH/asYU8=' 'sha256-YaVnFLk0AooiKmPW2FD+SPKGAYPGYoCHCOEGAICvQFs=' 'sha256-JTwGhsYn+JFkjyrseV95X7OJGSf/Fbzsm9VFI8cQp2o=' 'sha256-2FBcodbBrRvo40aN8IgoKjZw0vTOHa3GXrO3EQk0iR0=' 'sha256-0SyyAbgzu2pRi1simCulKCLC4pemkpr3orUgB91yoio=' 'sha256-B3iSuspngNp+eMf6kX8iv3gNTEuji5nRVMNndhxvN2s='; style-src 'sha256-6FY8DiXVb7Tl6IWdzvdLfpJ+iiDVH89Vi6OXPD33P/c='; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-wu93cKhRBrKv2mAGVvvgcPph0RxzMs48+KG15hAHHbI=' 'sha256-qYvPdKgio3+OW6aAQv85Z/42YJXEk9nw62fHH/asYU8=' 'sha256-YaVnFLk0AooiKmPW2FD+SPKGAYPGYoCHCOEGAICvQFs=' 'sha256-Tq2DNpfT2Fliv8PxjCN5rtWH69PRx0JgsYXl6lk7wo4=' 'sha256-lnWoVrPyFzi0uHDtWgLe/1yNQL5EBrEzaf6SabdLGcI=' 'sha256-0SyyAbgzu2pRi1simCulKCLC4pemkpr3orUgB91yoio=' 'sha256-kd3T9r12xLi2RUr5I3hesdVg01P8Ob8OPuxi630g29U=' 'sha256-IkrMarMJU6sMizA1/wOJW9VkMGQYbf/cELdqPV+TPwo='; style-src 'sha256-gOVJwA8qOQU4AOVot9GQJTxHzQQ0bs4d5z1HAV1m4yo='; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <meta name="color-scheme" content="light dark">
   <link rel="icon" href="data:,">
   <style>
@@ -215,15 +215,46 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
 .rule{min-width:0;overflow-wrap:anywhere}.rule .r-top{display:flex;gap:10px;justify-content:space-between;align-items:center}
 @media(max-width:700px){.rules-grid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.gate-measures{grid-template-columns:1fr}.rep-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.toolbar .btn{width:auto}.wrap{padding-inline:14px}.r-head{flex-wrap:wrap}.disclaimer{padding:12px}h1{font-size:1.9rem}}
+
+.wrap { max-width: 1440px; }
+.workspace { display: grid; grid-template-columns: minmax(310px, 385px) minmax(0, 1fr); gap: 24px; align-items: start; margin-top: 24px; }
+.workspace-main { min-width: 0; }
+.workspace-main > section:first-child { margin-top: 0; }
+.assistant-panel { position: sticky; top: 12px; min-width: 0; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); box-shadow: var(--shadow); }
+.assistant-header { padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; gap: 8px; border-bottom: 1px solid var(--line); }
+.assistant-header h2 { margin: 0; font-size: 1.13rem; }
+.assistant-log { display: flex; flex-direction: column; gap: 10px; list-style: none; margin: 0; padding: 14px 16px; overflow-y: auto; max-height: min(260px, 29vh); }
+.chat-bubble { align-self: flex-start; max-width: 94%; padding: 10px 12px; border-radius: 12px; background: var(--surface-2); white-space: pre-wrap; overflow-wrap: anywhere; }
+.chat-bubble.user { align-self: flex-end; background: var(--accent-soft); color: var(--ink); }
+#assistant-form { margin: 0; padding: 12px 16px 16px; border-top: 1px solid var(--line); }
+.assistant-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; max-height: min(280px, 34vh); overflow-y: auto; }
+.assistant-fields label { display: flex; flex-direction: column; font-size: .9rem; min-width: 0; overflow-wrap: anywhere; }
+.assistant-fields label:only-child { grid-column: 1 / -1; }
+.assistant-fields input, .assistant-fields select, #rule-search { width: 100%; min-width: 0; min-height: 42px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--surface); color: var(--ink); font: inherit; padding: 6px 9px; }
+.assistant-fields input { direction: ltr; text-align: start; }
+.assistant-error { font-size: .9rem; color: var(--fail); margin: 0; }
+.assistant-error:not(:empty) { margin-top: 8px; }
+.assistant-actions { margin-top: 12px; gap: 8px; }
+.assistant-actions .btn { min-width: 0; white-space: normal; }
+.filter-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 10px 0 16px; }
+.preview-fix, #preview-close { margin-top: 10px; }
+.comparison { background: var(--surface-2); border-radius: 8px; padding: 8px 12px; margin-bottom: 8px; }
+.comparison dl { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 4px 0; }
+.comparison dd { margin: 0; font-weight: 700; overflow-wrap: anywhere; }
+.element-name, .decision-state { color: var(--ink-2); }
+#rule-search { display: block; max-width: 36rem; margin-top: 6px; }
+#rule-search-count { color: var(--ink-2); }
+.sample-grid .btn { min-height: 60px; padding: 12px; }
+@media (max-height: 680px) { .assistant-panel { position: static; } }
+@media (max-width: 900px) {
+  .workspace { grid-template-columns: minmax(0, 1fr); }
+  .assistant-panel { position: static; }
+  .assistant-log { max-height: 230px; }
+  .assistant-fields { max-height: 290px; }
+}
+@media (max-width: 420px) { .assistant-fields { grid-template-columns: minmax(0, 1fr); } }
 </style>
   <title>فاحص الكود المصري — نسخة توضيحية</title>
-  
-  
-  
-  
-  
-  
-  
 </head>
 <body>
 <div class="wrap">
@@ -231,10 +262,23 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
     <div class="toolbar"><span class="tag" data-i18n="version"></span><button class="btn small" id="language" type="button">English</button></div>
     <h1 data-i18n="title"></h1>
     <p class="lede" data-i18n="intro"></p>
-    <div class="disclaimer" data-i18n="disclaimer"></div>
+    <div class="disclaimer" data-i18n="appDisclaimer">الفحص ليس شهادة مطابقة — القرار النهائي للمهندس المسؤول</div>
     <p class="privacy" data-i18n="privacy"></p>
   </header>
-  <main>
+  <main class="workspace">
+    <aside class="assistant-panel" aria-labelledby="assistant-title">
+      <header class="assistant-header"><h2 id="assistant-title" data-i18n="assistantTitle"></h2><button type="button" class="btn small" id="assistant-reset" data-i18n="assistantReset"></button></header>
+      <ol id="assistant-log" class="assistant-log" aria-live="polite" aria-relevant="additions text"></ol>
+      <form id="assistant-form" novalidate autocomplete="off">
+        <div id="assistant-fields" class="assistant-fields"></div>
+        <p id="assistant-error" class="assistant-error" role="alert"></p>
+        <div class="actions assistant-actions">
+          <button type="submit" class="btn primary" id="assistant-send" data-i18n="assistantSend"></button>
+          <button type="button" class="btn" id="assistant-next" hidden></button>
+        </div>
+      </form>
+    </aside>
+    <div class="workspace-main">
     <section aria-labelledby="samples-title">
       <h2 id="samples-title" data-i18n="samples"></h2>
       <p class="sec-sub" data-i18n="draft"></p>
@@ -256,17 +300,25 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
     </section>
     <section id="report-section" aria-labelledby="report-title" hidden>
       <div class="toolbar"><h2 id="report-title" data-i18n="report"></h2><button class="btn" id="download-report" data-i18n="download" type="button"></button></div>
+      <div id="severity-filters" class="filter-bar" role="group" aria-labelledby="filter-label">
+        <span id="filter-label" data-i18n="filterLabel"></span>
+        <button class="btn small" type="button" data-severity="all" aria-pressed="true" data-i18n="filterAll"></button>
+        <button class="btn small" type="button" data-severity="critical" aria-pressed="false" data-i18n="critical"></button>
+        <button class="btn small" type="button" data-severity="major" aria-pressed="false" data-i18n="major"></button>
+      </div>
       <div id="report" aria-live="polite"></div>
       <div class="actions"><button class="btn" type="button" id="undo" data-i18n="undo" disabled></button></div>
     </section>
-    <section id="catalogue-section"><h2 data-i18n="catalogue"></h2><p data-i18n="catalogueNote"></p><p id="measurement-info"></p><div id="rules-catalogue" class="rules-grid"></div></section>
+    <section id="catalogue-section"><h2 data-i18n="catalogue"></h2><p data-i18n="catalogueNote"></p><p id="measurement-info"></p><label for="rule-search" data-i18n="ruleSearch"></label><input id="rule-search" type="search" autocomplete="off"><p id="rule-search-count" role="status"></p><div id="rules-catalogue" class="rules-grid"></div></section>
     <section id="audit-section" hidden><div class="toolbar"><h2 data-i18n="audit"></h2><button id="download-audit" class="btn" type="button" data-i18n="downloadAudit"></button></div><p data-i18n="auditNote"></p><p data-i18n="auditLimits"></p><p id="audit-error" role="alert"></p><ol id="audit-events"></ol></section>
+    </div>
   </main>
   <dialog id="preview-dialog" aria-labelledby="preview-title">
     <h2 id="preview-title" data-i18n="preview"></h2>
     <div id="preview-content"></div>
     <div class="field"><label for="actor" data-i18n="actor"></label><input id="actor" type="text" maxlength="120" autocomplete="off"></div>
     <div class="actions"><button class="btn primary" id="approve" type="button" data-i18n="approve"></button><button class="btn" id="decline" type="button" data-i18n="decline"></button></div>
+    <button type="button" class="btn small" id="preview-close" data-i18n="previewClose"></button>
     <p id="preview-error" role="alert"></p>
   </dialog>
   <footer><p data-i18n="footer"></p></footer>
@@ -612,6 +664,7 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
  function markdown(report,lang='ar'){
    const t=messages[lang],lines=['# '+t.title,'',report['project_name_'+lang]||'','',t.disclaimer,'',t.draft,'',t.planning,''];
    if(report.blocked)return [...lines,t.blocked,report.reason||''].join('\n');
+   if(report.guided)lines.push(lang==='ar'?'النطاق: القياسات المدخلة في المحادثة فقط. البنود التي لم تُدخل، ومنها البروزات والسطح ومسافات الارتحال والتهوية، تحتاج مراجعة.':'Scope: measurements supplied in the chat only. Unentered items, including projections, roof, travel distances and ventilation, require review.','');
    lines.push(t.gate+': '+report.gate['message_'+lang],JSON.stringify(report.gate.measured),report.gate['warning_'+lang],'',t.count+': '+report.violations.length,
      (lang==='ar'?'حرجة':'Critical')+': '+report.counts.critical+'; '+(lang==='ar'?'رئيسية':'Major')+': '+report.counts.major+'; '+(lang==='ar'?'بسيطة':'Minor')+': '+report.counts.minor,'');
    if(!report.fire_executed)lines.push(t.skip+' — '+report.fire_skip_reason,'');
@@ -644,17 +697,26 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
    }
    function preview(violationId){
      const violation=report.violations.find(v=>v.violation_id===violationId);
-     if(!violation?.fix)throw Error('No deterministic fix proposal');
-     const token=uid(),proposal={token,violation_id:violationId,rule_id:violation.rule_id,...clone(violation.fix),
+     if(!violation)throw Error('Finding is unavailable');
+     const reviewOnly=!violation.fix;
+     const fix=violation.fix||{unique_id:violation.element_unique_id,id_loss_warning:false,
+       changes:violation.evidence.map(item=>({field:item.field,before:item.measured,after:item.required,unit:item.unit}))};
+     const token=uid(),proposal={token,violation_id:violationId,rule_id:violation.rule_id,...clone(fix),reviewOnly,
        element_ar:violation.element_description,element_en:violation.element_description_en,level:violation.level,
        illustrative,requires_approval:true};
-     pending.set(token,proposal);append('fix_preview',{rule_id:proposal.rule_id,element_unique_id:proposal.unique_id,proposal:proposal.changes});
+     pending.set(token,proposal);append('fix_preview',{rule_id:proposal.rule_id,element_unique_id:proposal.unique_id,violation_id:violationId,proposal:proposal.changes,review_only:reviewOnly});
      return clone(proposal);
    }
    function approve(token,actor){
      if(typeof actor!=='string'||!actor.trim())throw Error('Actor required');
      if(!illustrative||report.blocked)throw Error('Model editing unavailable');
      const proposal=pending.get(token);if(!proposal)throw Error('Preview missing or stale');
+     if(proposal.reviewOnly){
+       pending.delete(token);
+       append('fix_approved',{rule_id:proposal.rule_id,element_unique_id:proposal.unique_id,violation_id:proposal.violation_id,
+         decision:'approved',review_only:true,changes:proposal.changes},actor.trim());
+       return clone(report);
+     }
      const candidate=clone(project),collection=candidate[proposal.collection];
      const target=Array.isArray(collection)?collection.find(el=>el.unique_id===proposal.unique_id):collection;
      if(!target||target.unique_id!==proposal.unique_id)throw Error('Element no longer exists');
@@ -663,7 +725,7 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
        target[change.field]=change.after;
      }
      const transactionId=uid();undo.push({before:clone(project),transactionId});project=candidate;pending.clear();
-     append('fix_approved',{transaction_id:transactionId,rule_id:proposal.rule_id,element_unique_id:proposal.unique_id,changes:proposal.changes,decision:'approved',
+     append('fix_approved',{transaction_id:transactionId,rule_id:proposal.rule_id,element_unique_id:proposal.unique_id,violation_id:proposal.violation_id,changes:proposal.changes,decision:'approved',
        id_loss_warning:proposal.id_loss_warning,applied_to:'illustrative-json-only'},actor.trim());
      append('change_applied',{transaction_id:transactionId,element_unique_id:proposal.unique_id,changes:proposal.changes},actor.trim());
      run(actor.trim());return clone(report);
@@ -671,7 +733,7 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
    function decline(token,actor){
      const proposal=pending.get(token);if(!proposal)throw Error('Preview missing or stale');
      if(typeof actor!=='string'||!actor.trim())throw Error('Actor required');
-     pending.delete(token);append('fix_declined',{rule_id:proposal.rule_id,element_unique_id:proposal.unique_id,decision:'declined'},actor.trim());
+     pending.delete(token);append('fix_declined',{rule_id:proposal.rule_id,element_unique_id:proposal.unique_id,violation_id:proposal.violation_id,decision:'declined',review_only:proposal.reviewOnly},actor.trim());
    }
    function undoLast(actor){
      if(typeof actor!=='string'||!actor.trim())throw Error('Actor required');
@@ -724,6 +786,270 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
  return {createLog,verify,fingerprint:digest};
 });
 </script>
+<script>(function () {
+  'use strict';
+  const pair = (ar, en) => ({ar, en});
+  const number = (key, ar, en, options = {}) => ({key, label: pair(ar, en), ...options});
+  const select = (key, ar, en, options) => ({
+    key, label: pair(ar, en), options: options.map(([value, ar, en]) => ({value, label: pair(ar, en)}))
+  });
+  const uses = [
+    ['living','معيشة','Living room'], ['office','مكتب','Office'], ['kitchen','مطبخ','Kitchen'],
+    ['bathroom','حمام','Bathroom'], ['wc','دورة مياه','WC']
+  ];
+  const yesNo = [['yes','نعم','Yes'],['no','لا','No']];
+  const steps = [
+    {key:'top_floor_m', question:pair('نبدأ ببوابة الحريق EG-06. ما ارتفاع أعلى دور عن منسوب الشارع؟','Let’s start with fire gate EG-06. What is the top floor height above street level?'), fields:[number('top_floor_m','الارتفاع بالمتر','Height (m)',{zero:true})]},
+    {key:'largest_floor_m2', question:pair('ما مساحة أكبر دور، بما في ذلك البدروم إن وُجد؟','What is the largest floor area, including the basement if present?'), fields:[number('largest_floor_m2','المساحة بالمتر المربع','Area (m²)')]},
+    {key:'basement_depth_m', question:pair('ما عمق البدروم تحت منسوب الشارع؟ اكتب 0 إذا لم يوجد بدروم.','How deep is the basement below street level? Enter 0 if there is no basement.'), fields:[number('basement_depth_m','العمق بالمتر','Depth (m)',{zero:true})]},
+    {key:'rooms', question:pair('أضف قياسات الغرف واحدة واحدة.','Add your room measurements one room at a time.'), fields:[
+      select('use','استخدام الغرفة','Room use',uses), number('clear_height_m','الارتفاع الصافي (م)','Clear height (m)'),
+      number('area_m2','مساحة الغرفة (م²)','Room area (m²)'), number('smallest_dimension_m','أصغر بُعد (م)','Smallest dimension (m)'),
+      select('openingsStatus','فتحات الإضاءة والتهوية','Light and ventilation openings',[
+        ['unknown','تحتاج مراجعة','Needs review'],['none','لا توجد فتحات','No openings'],['single','فتحة واحدة مقاسة','One measured opening']
+      ]),
+      number('opening_area_m2','مساحة الفتحة (م²)','Opening area (m²)',{when:['openingsStatus','single']}),
+      select('exposure','الفتحة على','Opening faces',[['street','شارع','Street'],['approved-courtyard','فناء معتمد','Approved courtyard']]),
+      number('sill_m','ارتفاع العتبة (م)','Sill height (m)',{zero:true,when:['openingsStatus','single']}),
+      select('has_railing','يوجد درابزين','Guard present',yesNo),
+      number('railing_height_m','ارتفاع الدرابزين (م)','Guard height (m)',{when:['has_railing','yes'],optional:true})
+    ]},
+    {key:'stairs', question:pair('أضف أبعاد السلالم. السلم المرسوم يدويًا يُحال للمراجعة.','Add stair measurements. Sketch-based stairs are flagged for review.'), fields:[
+      select('construction','نوع السلم','Stair construction',[['component','سلم بمكوّنات','Component stair'],['sketch','مرسوم يدويًا','Sketch-based']]),
+      number('width_m','عرض الشوط (م)','Flight width (m)'), number('units_per_floor','عدد الوحدات في الدور','Units per floor',{integer:true}),
+      number('tread_m','النائمة (م)','Tread depth (m)'), number('riser_m','القائمة (م)','Riser height (m)'),
+      number('consecutive_steps','عدد الدرجات المتتالية','Consecutive steps',{integer:true}), number('handrail_m','ارتفاع الدرابزين (م)','Handrail height (m)'),
+      number('headroom_m','الارتفاع الصافي (م)','Headroom (m)'), select('landing_present','توجد بسطة','Landing present',yesNo),
+      number('landing_length_m','طول البسطة (م)','Landing length (m)',{when:['landing_present','yes']})
+    ]},
+    {key:'doors', question:pair('أضف عرض كل باب واستخدامه.','Add the clear width and use of each door.'), fields:[
+      select('serves_use','الباب يخدم','Door serves',[...uses,['shop','محل','Shop'],['garage','جراج','Garage']]),
+      number('clear_width_m','العرض الصافي (م)','Clear width (m)')
+    ]},
+    {key:'fire', question:pair('المشروع غير معفى. أدخل قياسات الهروب المتاحة، أو تخطّها لتراجعها مع المهندس.','The project is not exempt. Enter the available egress measurements or skip them for engineer review.'), fields:[
+      number('exit_count','عدد المخارج في الدور','Floor exit count',{integer:true,zero:true,optional:true}),
+      number('exit_width','عرض باب المخرج الصافي (م)','Exit door clear width (m)',{optional:true}),
+      number('exit_headroom','الارتفاع الصافي عند المخرج (م)','Exit headroom (m)',{optional:true}),
+      number('corridor_width','عرض ممر الهروب (م)','Escape corridor width (m)',{optional:true}),
+      number('corridor_headroom','الارتفاع الصافي للممر (م)','Corridor headroom (m)',{optional:true})
+    ]}
+  ];
+
+  const labels = {
+    ar:{intro:'هراجع معاك القياسات المدخلة باستخدام مسودات القواعد للمباني السكنية.', send:'إرسال الإجابة', add:'فحص العنصر', next:'تابع', skip:'تخطّي للمراجعة', finish:'عرض التقرير', select:'اختر', numeric:'أدخل رقمًا صالحًا بالوحدة الموضحة.', required:'أكمل الحقول المطلوبة.', empty:'أدخل قياسًا واحدًا على الأقل أو تخطّ الخطوة.', saved:'تم تسجيل القياس.', skipped:'تُركت القياسات للمراجعة.', result:'مخالفات توضيحية', review:'بنود تحتاج مراجعة', done:'التقرير جاهز. راجع البطاقات والقياسات المقترحة.', at:'الآن', room:'غرفة', stair:'سلم', door:'باب', corridor:'ممر هروب', exit:'باب مخرج', floor:'دور'},
+    en:{intro:'I’ll review entered measurements using draft rules for residential buildings.', send:'Send answer', add:'Check item', next:'Continue', skip:'Skip for review', finish:'Show report', select:'Choose', numeric:'Enter a valid number in the indicated unit.', required:'Complete the required fields.', empty:'Enter at least one measurement or skip this step.', saved:'Measurement recorded.', skipped:'Measurements left for review.', result:'illustrative findings', review:'items for review', done:'Your report is ready. Review the cards and proposed measurements.', at:'Now', room:'Room', stair:'Stair', door:'Door', corridor:'Escape corridor', exit:'Exit door', floor:'Floor'}
+  };
+  const byId = id => document.getElementById(id);
+  const displayNumber = input => input.trim()
+    .replace(/[٠-٩۰-۹]/g, digit => String(digit.charCodeAt(0) & 15))
+    .replace(/[٫,]/g, '.').replace(/٬/g, '');
+
+  function mount(engine, onComplete) {
+    const form = byId('assistant-form');
+    const fields = byId('assistant-fields');
+    const transcript = byId('assistant-log');
+    const send = byId('assistant-send');
+    const next = byId('assistant-next');
+    let lang = 'ar';
+    let state;
+    let enabled = false;
+
+    function reset() {
+      state = {step:0, messages:[], saved:0, done:false, error:null, project:{
+        project_id:crypto.randomUUID(), illustrative:true, guided:true, use:'residential',
+        name_ar:'مشروع من المحادثة', name_en:'Guided project', rooms:[], stairs:[], doors:[], projections:[],
+        escape_elements:[], exit_floors:[], escape_doors:[], unit_travel:[], stair_ventilation:[],
+        roof_services:{unique_id:'roof-unreviewed'}
+      }};
+      addMessage(pair(labels.ar.intro,labels.en.intro));
+      question();
+      drawForm();
+      drawMessages();
+    }
+    function addMessage(text, from = 'assistant') {
+      state.messages.push({text, from});
+    }
+    function question() {
+      addMessage(steps[state.step].question);
+    }
+    function drawMessages() {
+      transcript.replaceChildren(...state.messages.map(({text,from}) => {
+        const item = document.createElement('li');
+        item.className = 'chat-bubble '+from;
+        item.textContent = text[lang];
+        return item;
+      }));
+      transcript.scrollTop = transcript.scrollHeight;
+    }
+    function shown(field, value) {
+      const step = steps[state.step].key;
+      if (step==='rooms' && ['exposure','has_railing','railing_height_m'].includes(field.key) && value('openingsStatus')!=='single') return false;
+      if (step==='stairs' && field.key!=='construction' && value('construction')!=='component') return false;
+      return !field.when || value(field.when[0])===field.when[1];
+    }
+    function syncFields() {
+      const value = key => form.elements.namedItem(key)?.value;
+      if (state.done) return;
+      for (const field of steps[state.step].fields) {
+        const input = form.elements.namedItem(field.key);
+        input.parentElement.hidden = !shown(field, value);
+        input.disabled = !enabled || input.parentElement.hidden;
+      }
+    }
+    function drawForm(keepValues = false) {
+      const values = keepValues ? Object.fromEntries(new FormData(form)) : {};
+      fields.replaceChildren();
+      form.hidden = state.done;
+      if (state.done) return;
+      const step = steps[state.step];
+      for (const field of step.fields) {
+        const label = document.createElement('label');
+        const input = document.createElement(field.options?'select':'input');
+        label.textContent = field.label[lang];
+        input.name = field.key;
+        input.id = 'chat-'+field.key;
+        if (field.options) {
+          input.add(new Option(labels[lang].select,''));
+          for (const option of field.options) input.add(new Option(option.label[lang],option.value));
+        } else {
+          input.inputMode = field.integer?'numeric':'decimal';
+          input.maxLength = 24;
+        }
+        input.value = values[field.key] || '';
+        label.append(input);
+        fields.append(label);
+      }
+      send.textContent = labels[lang][state.step<3?'send':'add'];
+      next.hidden = state.step<3;
+      next.textContent = labels[lang][state.saved?(step.key==='fire'?'finish':'next'):'skip'];
+      send.disabled = !enabled;
+      next.disabled = !enabled;
+      byId('assistant-error').textContent = state.error?labels[lang][state.error]:'';
+      syncFields();
+    }
+    function parse() {
+      const data = new FormData(form);
+      const answer = {};
+      for (const field of steps[state.step].fields) {
+        if (!data.has(field.key)) continue;
+        const raw = data.get(field.key).trim();
+        if (!raw && field.optional) continue;
+        if (!raw) throw Error('required');
+        if (field.options) {
+          if (!field.options.some(option => option.value===raw)) throw Error('required');
+          answer[field.key] = raw;
+          continue;
+        }
+        const decimal = displayNumber(raw);
+        const value = Number(decimal);
+        if (!/^(?:\d+(?:\.\d+)?|\.\d+)$/.test(decimal) || !Number.isFinite(value) ||
+          (!field.zero && value<=0) || (field.integer && !Number.isSafeInteger(value))) throw Error('numeric');
+        answer[field.key] = value;
+      }
+      if (!Object.keys(answer).length) throw Error('empty');
+      return answer;
+    }
+    function item(key, index) {
+      return {unique_id:key+'-'+index, name_ar:labels.ar[key]+' '+index, name_en:labels.en[key]+' '+index};
+    }
+    function saveItem(key, answer) {
+      const project = state.project;
+      if (key==='rooms') {
+        const {openingsStatus,opening_area_m2,exposure,sill_m,has_railing,railing_height_m,...roomFields} = answer;
+        const room = {...item('room',project.rooms.length+1),...roomFields};
+        if (openingsStatus==='none') room.openings = [];
+        if (openingsStatus==='single') room.openings = [{area_m2:opening_area_m2,exposure,sill_m,has_railing:has_railing==='yes',railing_height_m}];
+        project.rooms.push(room);
+        return [engine.checkRoomHeights([room]),engine.checkRoomSizes([room]),engine.checkOpenings([room])];
+      }
+      if (key==='stairs') {
+        const stair = {...item('stair',project.stairs.length+1),...answer,landing_present:answer.landing_present==='yes'};
+        project.stairs.push(stair);
+        return [engine.checkStairs([stair])];
+      }
+      if (key==='doors') {
+        const door = {...item('door',project.doors.length+1),...answer};
+        project.doors.push(door);
+        return [engine.checkDoors([door])];
+      }
+      const i = state.saved + 1;
+      const egress = {escape_elements:[],exit_floors:[]};
+      if (answer.exit_count!==undefined) egress.exit_floors.push({...item('floor',i),exit_count:answer.exit_count});
+      if (answer.exit_width!==undefined || answer.exit_headroom!==undefined) egress.escape_elements.push({...item('exit',i),kind:'exit_door',clear_width_m:answer.exit_width,headroom_m:answer.exit_headroom});
+      if (answer.corridor_width!==undefined || answer.corridor_headroom!==undefined) egress.escape_elements.push({...item('corridor',i),kind:'corridor',clear_width_m:answer.corridor_width,headroom_m:answer.corridor_headroom});
+      project.escape_elements.push(...egress.escape_elements);
+      project.exit_floors.push(...egress.exit_floors);
+      return [engine.checkFire({...project,...egress})];
+    }
+    function summary(batches) {
+      const findings = batches.flatMap(batch=>batch.violations);
+      const reviews = batches.reduce((count,batch)=>count+batch.reviews.length,0);
+      const measurements = findings.flatMap(finding=>finding.evidence.map(e=>
+        finding.rule_id+' · '+e.measured+' → '+e.required+' '+e.unit)).join('\n');
+      return Object.fromEntries(['ar','en'].map(l=>[l,findings.length+' '+labels[l].result+' · '+reviews+' '+labels[l].review+(measurements?'\n'+measurements:'')]));
+    }
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      if (!enabled || state.done) return;
+      let answer;
+      try { answer = parse(); }
+      catch (error) { state.error = error.message; byId('assistant-error').textContent = labels[lang][state.error]; return; }
+      state.error = null;
+      const step = steps[state.step];
+      const reply = Object.fromEntries(['ar','en'].map(l=>[l,step.fields.filter(field=>Object.hasOwn(answer,field.key)).map(field=>{
+        const option = field.options?.find(candidate=>candidate.value===answer[field.key]);
+        return field.label[l]+' · '+(option?option.label[l]:answer[field.key]);
+      }).join('\n')]));
+      addMessage(reply,'user');
+      if (state.step<3) {
+        Object.assign(state.project,answer);
+        if (state.step===2) state.project.has_basement=answer.basement_depth_m!==0;
+        const gate = engine.checkExemption(state.project);
+        if (state.step===2) {
+          state.gate = gate;
+          const {top_floor_m,largest_floor_m2,basement_depth_m} = gate.measured;
+          const values = top_floor_m+' m / '+largest_floor_m2+' m² / ';
+          const depthAr = basement_depth_m===null?'لا يوجد بدروم':basement_depth_m+' m';
+          const depthEn = basement_depth_m===null?'No basement':basement_depth_m+' m';
+          addMessage(pair('EG-06 · '+gate.message_ar+'\n'+values+depthAr,'EG-06 · '+gate.message_en+'\n'+values+depthEn));
+        } else addMessage(pair(labels.ar.saved,labels.en.saved));
+        state.step++;
+        question();
+      } else {
+        addMessage(summary(saveItem(step.key,answer)));
+        state.saved++;
+      }
+      drawForm();
+      drawMessages();
+      fields.querySelector(':is(input, select):not(:disabled)')?.focus({preventScroll:true});
+    });
+    form.addEventListener('change',syncFields);
+    next.addEventListener('click', () => {
+      if (!enabled || state.done) return;
+      if (!state.saved) addMessage(pair(labels.ar.skipped, labels.en.skipped),'user');
+      if (state.step===steps.length-1 || (steps[state.step].key==='doors' && state.gate.exempt===true)) {
+        state.done = true;
+        addMessage(pair(labels.ar.done,labels.en.done));
+        onComplete(state.project);
+      } else {
+        state.step++;
+        state.saved=0;
+        state.error=null;
+        question();
+      }
+      drawForm();
+      drawMessages();
+    });
+    byId('assistant-reset').addEventListener('click',reset);
+    reset();
+    return {
+      translate(nextLanguage) {lang=nextLanguage;drawForm(true);drawMessages();},
+      setEnabled(value) {enabled=value;drawForm(true);}
+    };
+  }
+  window.EgyptAssistant = {mount};
+})();
+</script>
 <script>(function(){
  'use strict';
  const $=id=>document.getElementById(id);
@@ -768,10 +1094,49 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
  Object.assign(copy.en,{audit:'Decision log',auditNote:'Declining leaves the project unchanged. The decision, time and operator remain auditable.',check_run:'Check run',fix_preview:'Proposal preview',fix_approved:'Change approved',fix_declined:'Change declined',change_applied:'Sample change applied',change_undone:'Change undone',localActor:'Local session'});
  let lang='ar',current=null,lastReport=null,isSample=false,session=null,pendingProposal=null;
  const auditEntries=[];
+ const ruleById = new Map(EGYPT_RULES.map(rule => [rule.rule_id, rule]));
+ let severityFilter = 'all';
+ let assistant;
+ Object.assign(copy.ar,{
+   appDisclaimer:'الفحص ليس شهادة مطابقة — القرار النهائي للمهندس المسؤول',
+   assistantTitle:'مساعد الفحص',assistantReset:'محادثة جديدة',assistantSend:'إرسال الإجابة',
+   filterLabel:'الخطورة',filterAll:'الكل',major:'كبيرة',filterEmpty:'لا مخالفات بهذه الخطورة.',
+   ruleSearch:'ابحث باسم القاعدة أو رقمها أو المادة',ruleCount:'قاعدة معروضة',
+   preview:'عرض الإصلاح',previewClose:'إغلاق المعاينة',why:'ليه ده مهم؟',
+   reviewPreview:'المقارنة تعرض القيمة الحالية والهدف للمراجعة. الموافقة تسجّل المقترح للمتابعة الهندسية.',
+   approveReview:'موافقة على المقترح',decisionRecorded:'آخر قرار',
+   guidedScope:'النطاق: القياسات المدخلة في المحادثة فقط. البنود التي لم تُدخل، ومنها البروزات والسطح ومسافات الارتحال والتهوية، تحتاج مراجعة.'
+ });
+ Object.assign(copy.en,{
+   appDisclaimer:'The check is not a certificate of compliance. The responsible engineer makes the final decision.',
+   assistantTitle:'Check assistant',assistantReset:'New conversation',assistantSend:'Send answer',
+   filterLabel:'Severity',filterAll:'All',filterEmpty:'No findings at this severity.',
+   ruleSearch:'Search by rule name, ID or article',ruleCount:'rules shown',
+   preview:'Show fix',previewClose:'Close preview',why:'Why it matters',
+   reviewPreview:'The comparison shows the current value and the review target. Approval records the proposal for engineering follow-up.',
+   approveReview:'Approve proposal for review',decisionRecorded:'Latest decision',
+   guidedScope:'Scope: measurements supplied in the chat only. Unentered items, including projections, roof, travel distances and ventilation, require review.'
+ });
+ const explanations = {
+   'EG-01':['الارتفاع الصافي يؤثر على استخدام الغرفة والحركة فيها.','Clear height affects room use and movement.','راجع منسوب التشطيب والسقف وارفع الخلوص إلى القيمة الموضحة.','Review the finished floor and ceiling levels and increase clearance to the indicated value.'],
+   'EG-02':['المساحة أو الأبعاد غير الكافية بتضيّق الاستخدام والحركة داخل الغرفة.','Insufficient area or dimensions can restrict movement and use.','راجع توزيع الحوائط وزوّد المساحة أو البُعد المبين.','Review the wall layout and increase the indicated area or dimension.'],
+   'EG-03':['مساحة الفتحات وتفاصيلها تؤثر على الإضاءة والتهوية والحماية عند الفتحة.','Opening size and details affect lighting, ventilation and protection.','راجع أبعاد الفتحات أو العتبة أو الدرابزين حسب القياسات المعروضة.','Review the opening size, sill or guard against the displayed measurements.'],
+   'EG-04':['أبعاد السلم والخلوص والدرابزين تؤثر على الحركة وتقليل خطر التعثر أو السقوط.','Stair dimensions, headroom and guarding affect movement and the risk of tripping or falling.','راجع الشوط والبسطة والدرابزين واضبط البُعد الموضح.','Review the flight, landing and handrail and adjust the indicated dimension.'],
+   'EG-05':['عرض فتحة الباب يحدد سهولة المرور حسب استخدام المكان.','Clear door width determines how easily people can pass for the stated use.','زوّد عرض الفتحة الصافي للقيمة الموضحة وراجع تأثير التعديل على الحائط.','Increase the clear opening to the indicated width and review the impact on the wall.'],
+   'EG-07':['العرض والخلوص على مسار الهروب يؤثران على حركة المستخدمين وقت الإخلاء.','Route width and headroom affect movement during evacuation.','راجع الجزء المقيّد من المسار وعدّل أبعاده بعد التحقق من المرجع المعلّق.','Review the restricted part of the route and verify the pending reference before resizing.'],
+   'EG-08':['عدد المخارج واتجاه فتح الأبواب يؤثران على خيارات الخروج وقت الإخلاء.','Exit count and door swing affect available routes during evacuation.','راجع توزيع المخارج أو اتجاه فتح الباب مع المهندس.','Review exit layout or door swing with the engineer.'],
+   'EG-09':['زيادة المسافة داخل الوحدة تؤخر الوصول إلى الباب.','Longer routes inside a unit delay access to the door.','راجع مسار السير الفعلي وادرس تقصيره.','Review the actual walking route and consider ways to shorten it.'],
+   'EG-10':['تهوية بئر السلم تؤثر على تراكم الدخان على مسار الخروج.','Stairwell ventilation affects smoke accumulation along the escape route.','راجع الفتحات أو نظام التهوية مع المختص.','Review the openings or ventilation system with the responsible specialist.'],
+   'EG-11':['البروزات ممكن تؤثر على الخلوص فوق الطريق أو المسافات المطلوبة.','Projections can affect street clearance and required separation.','راجع موقع البروز وعمقه وارتفاعه بالنسبة للطريق.','Review the projection location, depth and height relative to the street.'],
+   'EG-12':['مساحة خدمات السطح واستخدامها يحددان نطاق استخدام السطح.','Roof service area and use determine the scope of roof occupancy.','راجع المساحة أو الاستخدام وحدّث المخطط بعد الموافقة الهندسية.','Review the roof service area or use before updating the drawings.']
+ };
  Object.assign(copy.ar,{downloadAudit:'تنزيل سجل التدقيق JSON',auditLimits:'السجل محلي، ويُضاف إليه فقط من داخل التطبيق مع بصمات تكشف التعديل. ليس سجلًا موثقًا من خادم؛ صاحب الجهاز يستطيع استبداله أو مسحه.',auditError:'تعذر التحقق من سجل التدقيق. أُوقف الفحص والتعديل حتى مراجعة السجل.',auditMemory:'التخزين المحلي غير متاح؛ نزّل السجل قبل إغلاق الصفحة.'});
  Object.assign(copy.en,{downloadAudit:'Download audit JSON',auditLimits:'The local log is append-only within the app and uses hashes to detect edits. It has no trusted server anchor; the device owner can replace or erase it.',auditError:'Cannot verify the audit log. Checking and editing are disabled pending review.',auditMemory:'Local storage is unavailable; download the log before closing this page.'});
  let auditLog,auditReady=false,auditInMemory=false,eventQueue=Promise.resolve();
- function setAuditDisabled(disabled){document.querySelectorAll('#samples button,#run-import,#approve,#decline,#undo,.preview-fix').forEach(button=>{button.disabled=disabled;});}
+ function setAuditDisabled(disabled){
+   document.querySelectorAll('#samples button,#run-import,#approve,#decline,#undo,.preview-fix').forEach(button=>{button.disabled=disabled;});
+   assistant?.setEnabled(!disabled);
+ }
  setAuditDisabled(true);
  function initializeAudit(){try{
    let stored=[];
@@ -792,7 +1157,12 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
    if(!lastReport)return;
    $('report-section').hidden=false;
    $('report').className='show';
-   if(lastReport.blocked){$('report').innerHTML='<div class="disclaimer">'+escape(t(lastReport.reason==='engineer-approval-required'?'blocked':'missingInput'))+'</div><p>'+escape(t('planning'))+'</p>';return;}
+   $('severity-filters').hidden=!!lastReport.blocked;
+   if(lastReport.blocked){
+     $('undo').disabled=true;
+     $('report').innerHTML='<div class="disclaimer">'+escape(t(lastReport.reason==='engineer-approval-required'?'blocked':'missingInput'))+'</div><p>'+escape(t('planning'))+'</p>';
+     return;
+   }
    const report=lastReport,gate=report.gate;
    let html='<p class="notice">'+escape(t('draft'))+'</p><div class="rep-summary">'+
      [['total',report.counts.total],['critical',report.counts.critical],['major',report.counts.major],['reviewCount',report.reviews.length]].map(([label,count])=>'<div class="stat"><b>'+count+'</b><span>'+escape(t(label))+'</span></div>').join('')+'</div>';
@@ -800,29 +1170,46 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
      [[t('gateHeight'),gate.measured.top_floor_m,'m'],[t('gateArea'),gate.measured.largest_floor_m2,'m²'],[t('gateBasement'),gate.measured.has_basement===false?t('noBasement'):gate.measured.basement_depth_m,'m']].map(([label,value,unit])=>'<p><strong>'+escape(label)+'</strong><br><span class="mono">'+escape(valueText(value))+' '+escape(typeof value==='string'?'':unit)+'</span></p>').join('')+'</div><strong>'+escape(gate['warning_'+lang])+'</strong></div>';
    if(!report.fire_executed)html+='<p class="notice" id="fire-skip">'+escape(t('fireNotRun'))+' — '+escape(t(gate.exempt===true?'exempt':'unknownGate'))+'</p>';
    html+='<p class="plan-box">'+escape(t('planning'))+'</p>';
+   if(report.guided)html+='<p class="notice">'+escape(t('guidedScope'))+'</p>';
    if(!report.violations.length)html+='<p>'+escape(t('noFindings'))+'</p>';
+   const decisions = new Map(session.events().filter(event=>event.decision).map(event=>[event.violation_id,event.type]));
    for(const v of report.violations){
-     html+='<article class="result fail violation" data-violation-id="'+escape(v.violation_id)+'"><div class="r-head"><span class="r-id">'+v.rule_id+'</span><h3>'+escape(v['element_description'+(lang==='en'?'_en':'')])+'</h3><span class="badge '+(v.severity==='critical'?'crit':'major')+'">'+escape(t(v.severity))+'</span></div>';
+     const rule = ruleById.get(v.rule_id);
+     const explanation = explanations[v.rule_id];
+     const decision = decisions.get(v.violation_id);
+     html+='<article class="result fail violation" data-level="'+v.severity+'" data-violation-id="'+escape(v.violation_id)+'"><div class="r-head"><span class="r-id">'+v.rule_id+'</span><h3>'+escape(rule['name_'+lang])+'</h3><span class="badge '+(v.severity==='critical'?'crit':'major')+'">'+escape(t(v.severity))+'</span></div>';
+     html+='<p class="element-name">'+escape(v['element_description'+(lang==='en'?'_en':'')])+'</p>';
      html+='<p class="status-note">'+escape(v['status_note_'+lang])+'</p><dl class="evidence">'+v.evidence.map(e=>'<div><dt>'+escape(copy[lang].fields[e.field]||e.field)+'</dt><dd>'+escape(t('measured'))+': <b>'+escape(valueText(e.measured))+'</b> '+escape(e.unit)+' · '+escape(t('required'))+': <b>'+escape(valueText(e.required))+'</b> '+escape(e.unit)+'</dd></div>').join('')+'</dl>';
-     html+='<p><b>'+escape(t('citation'))+':</b> '+escape(v['code_citation'+(lang==='en'?'_en':'')])+'</p><p class="meta mono">'+escape(v.element_unique_id)+'</p><p>'+escape(t('fix'))+': '+escape(v.proposed_fix[lang])+'</p>';
-     if(v.fix)html+='<button type="button" class="btn preview-fix" data-fix="'+escape(v.violation_id)+'">'+escape(t('preview'))+'</button>';
+     html+='<p><b>'+escape(t('citation'))+':</b> '+escape(v['code_citation'+(lang==='en'?'_en':'')])+'</p>';
+     html+='<p><b>'+escape(t('why'))+'</b> '+escape(explanation[lang==='ar'?0:1])+'</p><p><b>'+escape(t('fix'))+':</b> '+escape(explanation[lang==='ar'?2:3])+'</p>';
+     if(decision)html+='<p class="decision-state">'+escape(t('decisionRecorded')+' · '+t(decision))+'</p>';
+     html+='<button type="button" class="btn preview-fix" data-fix="'+escape(v.violation_id)+'"'+(auditReady?'':' disabled')+'>'+escape(t('preview'))+'</button>';
      html+='</article>';
    }
    if(report.reviews.length)html+='<div class="notice"><h3>'+escape(t('reviewCount'))+'</h3>'+report.reviews.map(r=>'<p>'+escape(r.rule_id)+' · '+escape(r.element_unique_id||'—')+' · '+escape(t('reviewNote'))+'</p>').join('')+'</div>';
-   html+='<div class="disclaimer">'+escape(t('disclaimer'))+'</div>';
+   html+='<p id="filter-empty" hidden>'+escape(t('filterEmpty'))+'</p><div class="disclaimer">'+escape(t('disclaimer'))+'</div>';
    $('report').innerHTML=html;
    $('report').querySelectorAll('[data-fix]').forEach(button=>button.addEventListener('click',()=>openPreview(button.dataset.fix)));
    $('undo').disabled=!auditReady||!session?.canUndo();
+   applySeverityFilter();
+ }
+ function applySeverityFilter(){
+   let shown=0;
+   $('report').querySelectorAll('.violation').forEach(card=>{
+     card.hidden=severityFilter!=='all'&&card.dataset.level!==severityFilter;
+     if(!card.hidden)shown++;
+   });
+   document.querySelectorAll('[data-severity]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.severity===severityFilter)));
+   if($('filter-empty'))$('filter-empty').hidden=severityFilter==='all'||shown>0;
  }
  function openPreview(violationId){
    pendingProposal=session.preview(violationId);renderPreview();showError('','preview-error');$('preview-dialog').showModal();
  }
  function renderPreview(){
-   if(!pendingProposal)return;const p=pendingProposal,first=p.changes[0];
-   const maximum=Math.max(first.before,first.after,1),oldWidth=Math.max(2,first.before/maximum*250),newWidth=Math.max(2,first.after/maximum*250);
-   $('preview-content').innerHTML='<p>'+escape(t('previewNote'))+'</p><p><b>'+escape(p['element_'+lang])+'</b> · '+escape(p.unique_id)+' · '+escape(p.level||'—')+' · '+p.rule_id+'</p>'+
-     '<svg class="measurement-preview" viewBox="0 0 320 100" role="img" aria-label="'+escape(t('before')+' / '+t('after'))+'"><rect x="20" y="15" width="'+oldWidth+'" height="25" fill="#b42318"/><rect x="20" y="60" width="'+newWidth+'" height="25" fill="#0b6b5d"/></svg>'+
-     p.changes.map(change=>'<p>'+escape(copy[lang].fields[change.field]||change.field)+' — '+escape(t('before'))+': '+escape(valueText(change.before))+' · '+escape(t('after'))+': '+escape(valueText(change.after))+'</p>').join('')+
+   if(!pendingProposal)return;const p=pendingProposal;
+   $('approve').textContent=t(p.reviewOnly?'approveReview':'approve');
+   $('preview-content').innerHTML='<p>'+escape(t(p.reviewOnly?'reviewPreview':'previewNote'))+'</p><p><b>'+escape(p['element_'+lang])+'</b> · '+escape(p.unique_id)+' · '+escape(p.level||'—')+' · '+p.rule_id+'</p>'+
+     p.changes.map(change=>'<div class="comparison"><strong>'+escape(copy[lang].fields[change.field]||change.field)+'</strong><dl><div><dt>'+escape(t('before'))+'</dt><dd>'+escape(valueText(change.before))+' '+escape(change.unit||'')+'</dd></div><div><dt>'+escape(t('after'))+'</dt><dd>'+escape(valueText(change.after))+' '+escape(change.unit||'')+'</dd></div></dl></div>').join('')+
      (p.id_loss_warning?'<div class="disclaimer" id="id-loss-warning">'+escape(t('idWarning'))+'</div>':'');
  }
  function renderAudit(){
@@ -851,6 +1238,23 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
    $('rules-catalogue').innerHTML=EGYPT_RULES.map(r=>'<article class="rule" data-rule="'+r.rule_id+'"><div class="r-top"><span class="r-id">'+r.rule_id+'</span><span class="tag">'+escape(t(r.priority.toLowerCase()))+'</span></div><h3>'+escape(r['name_'+lang])+'</h3><p class="status-note">'+escape(r['status_note_'+lang])+'</p><p>'+escape(thresholdText(r))+'</p><p class="meta">'+escape(t('source'))+': '+escape(lang==='ar'?r.code+' — '+r.article:(r.code==='ECP 305'?'Earlier ECP 305 source excerpts':r.rule_id==='EG-17'?'Law 119 Article 15; Regulations Article 19':'Executive Regulations of Law 119/2008 — Article '+r.article))+'</p><p class="meta mono">'+r.status+' · v'+r.version+'</p></article>').join('');
    const measurement=engine.measurePolyline(current?.full_travel?.path_points);
    $('measurement-info').textContent=measurement.distance_m===null?t('noMeasurement'):t('measurement')+': '+valueText(measurement.distance_m)+' m — '+t('measurementNote');
+   applyCatalogueSearch();
+ }
+ function normalizeSearch(value){
+   return value.toLowerCase().replace(/[ً-ٟـ]/g,'').replace(/[أإآ]/g,'ا')
+     .replace(/المادة/g,'مادة').replace(/[٠-٩۰-۹]/g,digit=>String(digit.charCodeAt(0)&15))
+     .replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+ }
+ function applyCatalogueSearch(){
+   const terms=normalizeSearch($('rule-search').value).split(' ').filter(Boolean);
+   let matches=0;
+   $('rules-catalogue').querySelectorAll('[data-rule]').forEach(card=>{
+     const rule=ruleById.get(card.dataset.rule);
+     const index=normalizeSearch([card.textContent,rule.rule_id,rule.name_ar,rule.name_en,'مادة '+rule.article,'Article '+rule.article].join(' '));
+     card.hidden=!terms.every(term=>index.includes(term));
+     if(!card.hidden)matches++;
+   });
+   $('rule-search-count').textContent=matches+' / '+EGYPT_RULES.length+' '+t('ruleCount');
  }
  function recordEvent(event,modelSnapshot){
    if(!auditReady)throw Error('Audit not ready');
@@ -862,13 +1266,15 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
    document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';document.title=t('title');
    document.querySelectorAll('[data-i18n]').forEach(el=>{el.textContent=t(el.dataset.i18n);});
    $('language').textContent=lang==='ar'?'English':'العربية';renderReport();renderPreview();renderAudit();renderCatalogue();
+   assistant?.translate(lang);
    if($('error').dataset.message)$('error').textContent=t($('error').dataset.message);
    if($('preview-error').dataset.message)$('preview-error').textContent=t($('preview-error').dataset.message);
    if(auditInMemory)$('audit-error').textContent=t('auditMemory');
  }
  function showError(key,target='error'){const element=$(target);element.dataset.message=key;element.textContent=key?t(key):'';}
  function run(){
-   session=EgyptWorkflow.createSession(current,engine,{illustrative:isSample,onEvent:recordEvent});lastReport=session.report();renderReport();renderCatalogue();
+   severityFilter='all';
+   session=EgyptWorkflow.createSession(current,engine,{illustrative:isSample,onEvent:recordEvent});lastReport=session.report();lastReport.guided=current.guided===true;renderReport();renderCatalogue();
    $('report-section').scrollIntoView({behavior:'auto',block:'start'});
  }
  function preset(key, selectedButtonId = 'preset-' + key){current=clone(EGYPT_SAMPLES[key]);isSample=true;$('project-json').value=JSON.stringify(current,null,2);showError('');
@@ -882,6 +1288,11 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
  $('preset-ok').addEventListener('click',()=>preset('ok'));
  $('preset-deep-basement').addEventListener('click',()=>preset('deepBasement','preset-deep-basement'));
  $('preset-tower').addEventListener('click',()=>preset('tower'));
+ document.querySelectorAll('[data-severity]').forEach(button=>button.addEventListener('click',()=>{
+   severityFilter=button.dataset.severity;
+   applySeverityFilter();
+ }));
+ $('rule-search').addEventListener('input',applyCatalogueSearch);
  $('language').addEventListener('click',()=>{lang=lang==='ar'?'en':'ar';translate();});
  $('run-import').addEventListener('click',()=>{
    try{current=parseProject($('project-json').value);isSample=false;showError('');run();}
@@ -896,21 +1307,29 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
  $('download-report').addEventListener('click',()=>{if(lastReport)download('egyptian-code-report-'+lang+'.md',EgyptReport.markdown(lastReport,lang));});
  $('approve').addEventListener('click',()=>{
    if(!$('actor').value.trim()){showError('actorRequired','preview-error');return;}
-   try{lastReport=session.approve(pendingProposal.token,$('actor').value.trim());current=session.snapshot();$('project-json').value=JSON.stringify(current,null,2);$('preview-dialog').close();pendingProposal=null;renderReport();}
+   try{lastReport=session.approve(pendingProposal.token,$('actor').value.trim());current=session.snapshot();lastReport.guided=current.guided===true;$('project-json').value=JSON.stringify(current,null,2);$('preview-dialog').close();pendingProposal=null;renderReport();}
    catch{showError('missingInput','preview-error');}
  });
  $('decline').addEventListener('click',()=>{
    if(!$('actor').value.trim()){showError('actorRequired','preview-error');return;}
-   session.decline(pendingProposal.token,$('actor').value.trim());pendingProposal=null;$('preview-dialog').close();
+   session.decline(pendingProposal.token,$('actor').value.trim());pendingProposal=null;$('preview-dialog').close();renderReport();
  });
- $('preview-dialog').addEventListener('cancel',event=>{event.preventDefault();});
+ $('preview-dialog').addEventListener('close',()=>{pendingProposal=null;});
+ $('preview-close').addEventListener('click',()=>$('preview-dialog').close());
  $('undo').addEventListener('click',()=>{
    if(!$('actor').value.trim()){showError('actorRequired');return;}
-   session.undoLast($('actor').value.trim());current=session.snapshot();lastReport=session.report();$('project-json').value=JSON.stringify(current,null,2);renderReport();
+   session.undoLast($('actor').value.trim());current=session.snapshot();lastReport=session.report();lastReport.guided=current.guided===true;$('project-json').value=JSON.stringify(current,null,2);renderReport();
  });
  $('download-audit').addEventListener('click',async()=>{
    try{await eventQueue;const entries=await auditLog.snapshot();download('egyptian-code-audit.json',JSON.stringify(entries,null,2),'application/json');}
    catch{$('audit-error').textContent=t('auditError');}
+ });
+ assistant=EgyptAssistant.mount(engine,project=>{
+   current=project;isSample=true;
+   $('project-json').value=JSON.stringify(current,null,2);
+   document.querySelectorAll('#samples button').forEach(button=>button.setAttribute('aria-pressed','false'));
+   showError('');
+   run();
  });
  translate();
  initializeAudit();

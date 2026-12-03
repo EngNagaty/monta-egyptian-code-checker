@@ -42,10 +42,49 @@
  Object.assign(copy.en,{audit:'Decision log',auditNote:'Declining leaves the project unchanged. The decision, time and operator remain auditable.',check_run:'Check run',fix_preview:'Proposal preview',fix_approved:'Change approved',fix_declined:'Change declined',change_applied:'Sample change applied',change_undone:'Change undone',localActor:'Local session'});
  let lang='ar',current=null,lastReport=null,isSample=false,session=null,pendingProposal=null;
  const auditEntries=[];
+ const ruleById = new Map(EGYPT_RULES.map(rule => [rule.rule_id, rule]));
+ let severityFilter = 'all';
+ let assistant;
+ Object.assign(copy.ar,{
+   appDisclaimer:'الفحص ليس شهادة مطابقة — القرار النهائي للمهندس المسؤول',
+   assistantTitle:'مساعد الفحص',assistantReset:'محادثة جديدة',assistantSend:'إرسال الإجابة',
+   filterLabel:'الخطورة',filterAll:'الكل',major:'كبيرة',filterEmpty:'لا مخالفات بهذه الخطورة.',
+   ruleSearch:'ابحث باسم القاعدة أو رقمها أو المادة',ruleCount:'قاعدة معروضة',
+   preview:'عرض الإصلاح',previewClose:'إغلاق المعاينة',why:'ليه ده مهم؟',
+   reviewPreview:'المقارنة تعرض القيمة الحالية والهدف للمراجعة. الموافقة تسجّل المقترح للمتابعة الهندسية.',
+   approveReview:'موافقة على المقترح',decisionRecorded:'آخر قرار',
+   guidedScope:'النطاق: القياسات المدخلة في المحادثة فقط. البنود التي لم تُدخل، ومنها البروزات والسطح ومسافات الارتحال والتهوية، تحتاج مراجعة.'
+ });
+ Object.assign(copy.en,{
+   appDisclaimer:'The check is not a certificate of compliance. The responsible engineer makes the final decision.',
+   assistantTitle:'Check assistant',assistantReset:'New conversation',assistantSend:'Send answer',
+   filterLabel:'Severity',filterAll:'All',filterEmpty:'No findings at this severity.',
+   ruleSearch:'Search by rule name, ID or article',ruleCount:'rules shown',
+   preview:'Show fix',previewClose:'Close preview',why:'Why it matters',
+   reviewPreview:'The comparison shows the current value and the review target. Approval records the proposal for engineering follow-up.',
+   approveReview:'Approve proposal for review',decisionRecorded:'Latest decision',
+   guidedScope:'Scope: measurements supplied in the chat only. Unentered items, including projections, roof, travel distances and ventilation, require review.'
+ });
+ const explanations = {
+   'EG-01':['الارتفاع الصافي يؤثر على استخدام الغرفة والحركة فيها.','Clear height affects room use and movement.','راجع منسوب التشطيب والسقف وارفع الخلوص إلى القيمة الموضحة.','Review the finished floor and ceiling levels and increase clearance to the indicated value.'],
+   'EG-02':['المساحة أو الأبعاد غير الكافية بتضيّق الاستخدام والحركة داخل الغرفة.','Insufficient area or dimensions can restrict movement and use.','راجع توزيع الحوائط وزوّد المساحة أو البُعد المبين.','Review the wall layout and increase the indicated area or dimension.'],
+   'EG-03':['مساحة الفتحات وتفاصيلها تؤثر على الإضاءة والتهوية والحماية عند الفتحة.','Opening size and details affect lighting, ventilation and protection.','راجع أبعاد الفتحات أو العتبة أو الدرابزين حسب القياسات المعروضة.','Review the opening size, sill or guard against the displayed measurements.'],
+   'EG-04':['أبعاد السلم والخلوص والدرابزين تؤثر على الحركة وتقليل خطر التعثر أو السقوط.','Stair dimensions, headroom and guarding affect movement and the risk of tripping or falling.','راجع الشوط والبسطة والدرابزين واضبط البُعد الموضح.','Review the flight, landing and handrail and adjust the indicated dimension.'],
+   'EG-05':['عرض فتحة الباب يحدد سهولة المرور حسب استخدام المكان.','Clear door width determines how easily people can pass for the stated use.','زوّد عرض الفتحة الصافي للقيمة الموضحة وراجع تأثير التعديل على الحائط.','Increase the clear opening to the indicated width and review the impact on the wall.'],
+   'EG-07':['العرض والخلوص على مسار الهروب يؤثران على حركة المستخدمين وقت الإخلاء.','Route width and headroom affect movement during evacuation.','راجع الجزء المقيّد من المسار وعدّل أبعاده بعد التحقق من المرجع المعلّق.','Review the restricted part of the route and verify the pending reference before resizing.'],
+   'EG-08':['عدد المخارج واتجاه فتح الأبواب يؤثران على خيارات الخروج وقت الإخلاء.','Exit count and door swing affect available routes during evacuation.','راجع توزيع المخارج أو اتجاه فتح الباب مع المهندس.','Review exit layout or door swing with the engineer.'],
+   'EG-09':['زيادة المسافة داخل الوحدة تؤخر الوصول إلى الباب.','Longer routes inside a unit delay access to the door.','راجع مسار السير الفعلي وادرس تقصيره.','Review the actual walking route and consider ways to shorten it.'],
+   'EG-10':['تهوية بئر السلم تؤثر على تراكم الدخان على مسار الخروج.','Stairwell ventilation affects smoke accumulation along the escape route.','راجع الفتحات أو نظام التهوية مع المختص.','Review the openings or ventilation system with the responsible specialist.'],
+   'EG-11':['البروزات ممكن تؤثر على الخلوص فوق الطريق أو المسافات المطلوبة.','Projections can affect street clearance and required separation.','راجع موقع البروز وعمقه وارتفاعه بالنسبة للطريق.','Review the projection location, depth and height relative to the street.'],
+   'EG-12':['مساحة خدمات السطح واستخدامها يحددان نطاق استخدام السطح.','Roof service area and use determine the scope of roof occupancy.','راجع المساحة أو الاستخدام وحدّث المخطط بعد الموافقة الهندسية.','Review the roof service area or use before updating the drawings.']
+ };
  Object.assign(copy.ar,{downloadAudit:'تنزيل سجل التدقيق JSON',auditLimits:'السجل محلي، ويُضاف إليه فقط من داخل التطبيق مع بصمات تكشف التعديل. ليس سجلًا موثقًا من خادم؛ صاحب الجهاز يستطيع استبداله أو مسحه.',auditError:'تعذر التحقق من سجل التدقيق. أُوقف الفحص والتعديل حتى مراجعة السجل.',auditMemory:'التخزين المحلي غير متاح؛ نزّل السجل قبل إغلاق الصفحة.'});
  Object.assign(copy.en,{downloadAudit:'Download audit JSON',auditLimits:'The local log is append-only within the app and uses hashes to detect edits. It has no trusted server anchor; the device owner can replace or erase it.',auditError:'Cannot verify the audit log. Checking and editing are disabled pending review.',auditMemory:'Local storage is unavailable; download the log before closing this page.'});
  let auditLog,auditReady=false,auditInMemory=false,eventQueue=Promise.resolve();
- function setAuditDisabled(disabled){document.querySelectorAll('#samples button,#run-import,#approve,#decline,#undo,.preview-fix').forEach(button=>{button.disabled=disabled;});}
+ function setAuditDisabled(disabled){
+   document.querySelectorAll('#samples button,#run-import,#approve,#decline,#undo,.preview-fix').forEach(button=>{button.disabled=disabled;});
+   assistant?.setEnabled(!disabled);
+ }
  setAuditDisabled(true);
  function initializeAudit(){try{
    let stored=[];
@@ -66,7 +105,12 @@
    if(!lastReport)return;
    $('report-section').hidden=false;
    $('report').className='show';
-   if(lastReport.blocked){$('report').innerHTML='<div class="disclaimer">'+escape(t(lastReport.reason==='engineer-approval-required'?'blocked':'missingInput'))+'</div><p>'+escape(t('planning'))+'</p>';return;}
+   $('severity-filters').hidden=!!lastReport.blocked;
+   if(lastReport.blocked){
+     $('undo').disabled=true;
+     $('report').innerHTML='<div class="disclaimer">'+escape(t(lastReport.reason==='engineer-approval-required'?'blocked':'missingInput'))+'</div><p>'+escape(t('planning'))+'</p>';
+     return;
+   }
    const report=lastReport,gate=report.gate;
    let html='<p class="notice">'+escape(t('draft'))+'</p><div class="rep-summary">'+
      [['total',report.counts.total],['critical',report.counts.critical],['major',report.counts.major],['reviewCount',report.reviews.length]].map(([label,count])=>'<div class="stat"><b>'+count+'</b><span>'+escape(t(label))+'</span></div>').join('')+'</div>';
@@ -74,29 +118,46 @@
      [[t('gateHeight'),gate.measured.top_floor_m,'m'],[t('gateArea'),gate.measured.largest_floor_m2,'m²'],[t('gateBasement'),gate.measured.has_basement===false?t('noBasement'):gate.measured.basement_depth_m,'m']].map(([label,value,unit])=>'<p><strong>'+escape(label)+'</strong><br><span class="mono">'+escape(valueText(value))+' '+escape(typeof value==='string'?'':unit)+'</span></p>').join('')+'</div><strong>'+escape(gate['warning_'+lang])+'</strong></div>';
    if(!report.fire_executed)html+='<p class="notice" id="fire-skip">'+escape(t('fireNotRun'))+' — '+escape(t(gate.exempt===true?'exempt':'unknownGate'))+'</p>';
    html+='<p class="plan-box">'+escape(t('planning'))+'</p>';
+   if(report.guided)html+='<p class="notice">'+escape(t('guidedScope'))+'</p>';
    if(!report.violations.length)html+='<p>'+escape(t('noFindings'))+'</p>';
+   const decisions = new Map(session.events().filter(event=>event.decision).map(event=>[event.violation_id,event.type]));
    for(const v of report.violations){
-     html+='<article class="result fail violation" data-violation-id="'+escape(v.violation_id)+'"><div class="r-head"><span class="r-id">'+v.rule_id+'</span><h3>'+escape(v['element_description'+(lang==='en'?'_en':'')])+'</h3><span class="badge '+(v.severity==='critical'?'crit':'major')+'">'+escape(t(v.severity))+'</span></div>';
+     const rule = ruleById.get(v.rule_id);
+     const explanation = explanations[v.rule_id];
+     const decision = decisions.get(v.violation_id);
+     html+='<article class="result fail violation" data-level="'+v.severity+'" data-violation-id="'+escape(v.violation_id)+'"><div class="r-head"><span class="r-id">'+v.rule_id+'</span><h3>'+escape(rule['name_'+lang])+'</h3><span class="badge '+(v.severity==='critical'?'crit':'major')+'">'+escape(t(v.severity))+'</span></div>';
+     html+='<p class="element-name">'+escape(v['element_description'+(lang==='en'?'_en':'')])+'</p>';
      html+='<p class="status-note">'+escape(v['status_note_'+lang])+'</p><dl class="evidence">'+v.evidence.map(e=>'<div><dt>'+escape(copy[lang].fields[e.field]||e.field)+'</dt><dd>'+escape(t('measured'))+': <b>'+escape(valueText(e.measured))+'</b> '+escape(e.unit)+' · '+escape(t('required'))+': <b>'+escape(valueText(e.required))+'</b> '+escape(e.unit)+'</dd></div>').join('')+'</dl>';
-     html+='<p><b>'+escape(t('citation'))+':</b> '+escape(v['code_citation'+(lang==='en'?'_en':'')])+'</p><p class="meta mono">'+escape(v.element_unique_id)+'</p><p>'+escape(t('fix'))+': '+escape(v.proposed_fix[lang])+'</p>';
-     if(v.fix)html+='<button type="button" class="btn preview-fix" data-fix="'+escape(v.violation_id)+'">'+escape(t('preview'))+'</button>';
+     html+='<p><b>'+escape(t('citation'))+':</b> '+escape(v['code_citation'+(lang==='en'?'_en':'')])+'</p>';
+     html+='<p><b>'+escape(t('why'))+'</b> '+escape(explanation[lang==='ar'?0:1])+'</p><p><b>'+escape(t('fix'))+':</b> '+escape(explanation[lang==='ar'?2:3])+'</p>';
+     if(decision)html+='<p class="decision-state">'+escape(t('decisionRecorded')+' · '+t(decision))+'</p>';
+     html+='<button type="button" class="btn preview-fix" data-fix="'+escape(v.violation_id)+'"'+(auditReady?'':' disabled')+'>'+escape(t('preview'))+'</button>';
      html+='</article>';
    }
    if(report.reviews.length)html+='<div class="notice"><h3>'+escape(t('reviewCount'))+'</h3>'+report.reviews.map(r=>'<p>'+escape(r.rule_id)+' · '+escape(r.element_unique_id||'—')+' · '+escape(t('reviewNote'))+'</p>').join('')+'</div>';
-   html+='<div class="disclaimer">'+escape(t('disclaimer'))+'</div>';
+   html+='<p id="filter-empty" hidden>'+escape(t('filterEmpty'))+'</p><div class="disclaimer">'+escape(t('disclaimer'))+'</div>';
    $('report').innerHTML=html;
    $('report').querySelectorAll('[data-fix]').forEach(button=>button.addEventListener('click',()=>openPreview(button.dataset.fix)));
    $('undo').disabled=!auditReady||!session?.canUndo();
+   applySeverityFilter();
+ }
+ function applySeverityFilter(){
+   let shown=0;
+   $('report').querySelectorAll('.violation').forEach(card=>{
+     card.hidden=severityFilter!=='all'&&card.dataset.level!==severityFilter;
+     if(!card.hidden)shown++;
+   });
+   document.querySelectorAll('[data-severity]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.severity===severityFilter)));
+   if($('filter-empty'))$('filter-empty').hidden=severityFilter==='all'||shown>0;
  }
  function openPreview(violationId){
    pendingProposal=session.preview(violationId);renderPreview();showError('','preview-error');$('preview-dialog').showModal();
  }
  function renderPreview(){
-   if(!pendingProposal)return;const p=pendingProposal,first=p.changes[0];
-   const maximum=Math.max(first.before,first.after,1),oldWidth=Math.max(2,first.before/maximum*250),newWidth=Math.max(2,first.after/maximum*250);
-   $('preview-content').innerHTML='<p>'+escape(t('previewNote'))+'</p><p><b>'+escape(p['element_'+lang])+'</b> · '+escape(p.unique_id)+' · '+escape(p.level||'—')+' · '+p.rule_id+'</p>'+
-     '<svg class="measurement-preview" viewBox="0 0 320 100" role="img" aria-label="'+escape(t('before')+' / '+t('after'))+'"><rect x="20" y="15" width="'+oldWidth+'" height="25" fill="#b42318"/><rect x="20" y="60" width="'+newWidth+'" height="25" fill="#0b6b5d"/></svg>'+
-     p.changes.map(change=>'<p>'+escape(copy[lang].fields[change.field]||change.field)+' — '+escape(t('before'))+': '+escape(valueText(change.before))+' · '+escape(t('after'))+': '+escape(valueText(change.after))+'</p>').join('')+
+   if(!pendingProposal)return;const p=pendingProposal;
+   $('approve').textContent=t(p.reviewOnly?'approveReview':'approve');
+   $('preview-content').innerHTML='<p>'+escape(t(p.reviewOnly?'reviewPreview':'previewNote'))+'</p><p><b>'+escape(p['element_'+lang])+'</b> · '+escape(p.unique_id)+' · '+escape(p.level||'—')+' · '+p.rule_id+'</p>'+
+     p.changes.map(change=>'<div class="comparison"><strong>'+escape(copy[lang].fields[change.field]||change.field)+'</strong><dl><div><dt>'+escape(t('before'))+'</dt><dd>'+escape(valueText(change.before))+' '+escape(change.unit||'')+'</dd></div><div><dt>'+escape(t('after'))+'</dt><dd>'+escape(valueText(change.after))+' '+escape(change.unit||'')+'</dd></div></dl></div>').join('')+
      (p.id_loss_warning?'<div class="disclaimer" id="id-loss-warning">'+escape(t('idWarning'))+'</div>':'');
  }
  function renderAudit(){
@@ -125,6 +186,23 @@
    $('rules-catalogue').innerHTML=EGYPT_RULES.map(r=>'<article class="rule" data-rule="'+r.rule_id+'"><div class="r-top"><span class="r-id">'+r.rule_id+'</span><span class="tag">'+escape(t(r.priority.toLowerCase()))+'</span></div><h3>'+escape(r['name_'+lang])+'</h3><p class="status-note">'+escape(r['status_note_'+lang])+'</p><p>'+escape(thresholdText(r))+'</p><p class="meta">'+escape(t('source'))+': '+escape(lang==='ar'?r.code+' — '+r.article:(r.code==='ECP 305'?'Earlier ECP 305 source excerpts':r.rule_id==='EG-17'?'Law 119 Article 15; Regulations Article 19':'Executive Regulations of Law 119/2008 — Article '+r.article))+'</p><p class="meta mono">'+r.status+' · v'+r.version+'</p></article>').join('');
    const measurement=engine.measurePolyline(current?.full_travel?.path_points);
    $('measurement-info').textContent=measurement.distance_m===null?t('noMeasurement'):t('measurement')+': '+valueText(measurement.distance_m)+' m — '+t('measurementNote');
+   applyCatalogueSearch();
+ }
+ function normalizeSearch(value){
+   return value.toLowerCase().replace(/[ً-ٟـ]/g,'').replace(/[أإآ]/g,'ا')
+     .replace(/المادة/g,'مادة').replace(/[٠-٩۰-۹]/g,digit=>String(digit.charCodeAt(0)&15))
+     .replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+ }
+ function applyCatalogueSearch(){
+   const terms=normalizeSearch($('rule-search').value).split(' ').filter(Boolean);
+   let matches=0;
+   $('rules-catalogue').querySelectorAll('[data-rule]').forEach(card=>{
+     const rule=ruleById.get(card.dataset.rule);
+     const index=normalizeSearch([card.textContent,rule.rule_id,rule.name_ar,rule.name_en,'مادة '+rule.article,'Article '+rule.article].join(' '));
+     card.hidden=!terms.every(term=>index.includes(term));
+     if(!card.hidden)matches++;
+   });
+   $('rule-search-count').textContent=matches+' / '+EGYPT_RULES.length+' '+t('ruleCount');
  }
  function recordEvent(event,modelSnapshot){
    if(!auditReady)throw Error('Audit not ready');
@@ -136,13 +214,15 @@
    document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';document.title=t('title');
    document.querySelectorAll('[data-i18n]').forEach(el=>{el.textContent=t(el.dataset.i18n);});
    $('language').textContent=lang==='ar'?'English':'العربية';renderReport();renderPreview();renderAudit();renderCatalogue();
+   assistant?.translate(lang);
    if($('error').dataset.message)$('error').textContent=t($('error').dataset.message);
    if($('preview-error').dataset.message)$('preview-error').textContent=t($('preview-error').dataset.message);
    if(auditInMemory)$('audit-error').textContent=t('auditMemory');
  }
  function showError(key,target='error'){const element=$(target);element.dataset.message=key;element.textContent=key?t(key):'';}
  function run(){
-   session=EgyptWorkflow.createSession(current,engine,{illustrative:isSample,onEvent:recordEvent});lastReport=session.report();renderReport();renderCatalogue();
+   severityFilter='all';
+   session=EgyptWorkflow.createSession(current,engine,{illustrative:isSample,onEvent:recordEvent});lastReport=session.report();lastReport.guided=current.guided===true;renderReport();renderCatalogue();
    $('report-section').scrollIntoView({behavior:'auto',block:'start'});
  }
  function preset(key, selectedButtonId = 'preset-' + key){current=clone(EGYPT_SAMPLES[key]);isSample=true;$('project-json').value=JSON.stringify(current,null,2);showError('');
@@ -156,6 +236,11 @@
  $('preset-ok').addEventListener('click',()=>preset('ok'));
  $('preset-deep-basement').addEventListener('click',()=>preset('deepBasement','preset-deep-basement'));
  $('preset-tower').addEventListener('click',()=>preset('tower'));
+ document.querySelectorAll('[data-severity]').forEach(button=>button.addEventListener('click',()=>{
+   severityFilter=button.dataset.severity;
+   applySeverityFilter();
+ }));
+ $('rule-search').addEventListener('input',applyCatalogueSearch);
  $('language').addEventListener('click',()=>{lang=lang==='ar'?'en':'ar';translate();});
  $('run-import').addEventListener('click',()=>{
    try{current=parseProject($('project-json').value);isSample=false;showError('');run();}
@@ -170,21 +255,29 @@
  $('download-report').addEventListener('click',()=>{if(lastReport)download('egyptian-code-report-'+lang+'.md',EgyptReport.markdown(lastReport,lang));});
  $('approve').addEventListener('click',()=>{
    if(!$('actor').value.trim()){showError('actorRequired','preview-error');return;}
-   try{lastReport=session.approve(pendingProposal.token,$('actor').value.trim());current=session.snapshot();$('project-json').value=JSON.stringify(current,null,2);$('preview-dialog').close();pendingProposal=null;renderReport();}
+   try{lastReport=session.approve(pendingProposal.token,$('actor').value.trim());current=session.snapshot();lastReport.guided=current.guided===true;$('project-json').value=JSON.stringify(current,null,2);$('preview-dialog').close();pendingProposal=null;renderReport();}
    catch{showError('missingInput','preview-error');}
  });
  $('decline').addEventListener('click',()=>{
    if(!$('actor').value.trim()){showError('actorRequired','preview-error');return;}
-   session.decline(pendingProposal.token,$('actor').value.trim());pendingProposal=null;$('preview-dialog').close();
+   session.decline(pendingProposal.token,$('actor').value.trim());pendingProposal=null;$('preview-dialog').close();renderReport();
  });
- $('preview-dialog').addEventListener('cancel',event=>{event.preventDefault();});
+ $('preview-dialog').addEventListener('close',()=>{pendingProposal=null;});
+ $('preview-close').addEventListener('click',()=>$('preview-dialog').close());
  $('undo').addEventListener('click',()=>{
    if(!$('actor').value.trim()){showError('actorRequired');return;}
-   session.undoLast($('actor').value.trim());current=session.snapshot();lastReport=session.report();$('project-json').value=JSON.stringify(current,null,2);renderReport();
+   session.undoLast($('actor').value.trim());current=session.snapshot();lastReport=session.report();lastReport.guided=current.guided===true;$('project-json').value=JSON.stringify(current,null,2);renderReport();
  });
  $('download-audit').addEventListener('click',async()=>{
    try{await eventQueue;const entries=await auditLog.snapshot();download('egyptian-code-audit.json',JSON.stringify(entries,null,2),'application/json');}
    catch{$('audit-error').textContent=t('auditError');}
+ });
+ assistant=EgyptAssistant.mount(engine,project=>{
+   current=project;isSample=true;
+   $('project-json').value=JSON.stringify(current,null,2);
+   document.querySelectorAll('#samples button').forEach(button=>button.setAttribute('aria-pressed','false'));
+   showError('');
+   run();
  });
  translate();
  initializeAudit();

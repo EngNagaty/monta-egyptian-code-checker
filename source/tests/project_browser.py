@@ -9,6 +9,7 @@ from playwright.sync_api import sync_playwright
 parser = argparse.ArgumentParser()
 parser.add_argument('--stage', default='T08')
 parser.add_argument('--html', default='index.html')
+parser.add_argument('--url', help='Test the published page in a fresh browser context')
 args = parser.parse_args()
 output = Path('artifacts/app').resolve()
 output.mkdir(parents=True, exist_ok=True)
@@ -23,11 +24,19 @@ with sync_playwright() as p:
         requests = []
         page.on('pageerror', lambda e: errors.append(str(e)))
         def deny(route):
+            if args.url and route.request.url == args.url and route.request.is_navigation_request():
+                route.continue_()
+                return
             requests.append(route.request.url)
             route.abort()
         page.route('http://**/*', deny)
         page.route('https://**/*', deny)
-        page.goto(Path(args.html).resolve().as_uri(), wait_until='networkidle')
+        target = args.url or Path(args.html).resolve().as_uri()
+        response = page.goto(target, wait_until='networkidle')
+        if args.url:
+            assert response and response.status == 200 and page.url == args.url
+            assert response.body() == Path(args.html).read_bytes(), 'Published HTML differs from tested bundle'
+        assert page.get_by_text('الفحص ليس شهادة مطابقة — القرار النهائي للمهندس المسؤول', exact=True).is_visible()
         page.locator('#preset-bad').click(timeout=5000)
         page.locator('.violation').first.wait_for(state='visible', timeout=5000)
         assert page.locator('.violation').count() == 19
@@ -138,6 +147,109 @@ with sync_playwright() as p:
             page.locator('#preset-bad').click()
             assert not errors, errors
             assert not requests, requests
+            assert page.locator('.violation').count() == 19
+            assert page.locator('.violation[data-level="critical"]').count() == 4
+            page.locator('[data-severity="critical"]').click()
+            assert page.locator('.violation:visible').count() == 4
+            page.locator('[data-severity="major"]').click()
+            assert page.locator('.violation:visible').count() == 15
+            page.locator('[data-severity="all"]').click()
+            assert page.locator('.violation:visible').count() == 19
+            page.locator('#rule-search').fill('EG-06')
+            assert page.locator('#rules-catalogue .rule:visible').count() == 1
+            assert page.locator('[data-rule="EG-06"]').is_visible()
+            page.locator('#rule-search').fill('المادة ٩٧')
+            assert page.locator('[data-rule="EG-05"]').is_visible()
+            page.locator('#rule-search').clear()
+            assert page.locator('#rules-catalogue .rule:visible').count() == 20
+
+            def enter(field, value):
+                page.locator('#chat-' + field).fill(value)
+
+            def submit_answer():
+                page.locator('#assistant-send').click(timeout=5000)
+                assert not page.locator('#assistant-error').inner_text()
+
+            def enter_gate(depth):
+                enter('top_floor_m', '١٢')
+                submit_answer()
+                enter('largest_floor_m2', '350')
+                submit_answer()
+                enter('basement_depth_m', depth)
+                submit_answer()
+                log = page.locator('#assistant-log').inner_text()
+                assert '12 m / 350 m² / '+depth+' m' in log
+                assert log.index('EG-06 ·') < log.index('أضف قياسات الغرف')
+                assert page.locator('#chat-exit_count').count() == 0
+
+            page.locator('#language').click()
+            assert page.locator('html').get_attribute('lang') == 'ar'
+            page.locator('#assistant-reset').click()
+            enter('top_floor_m', '-2')
+            page.locator('#assistant-send').click()
+            assert page.locator('#assistant-error').inner_text()
+            enter('top_floor_m', '12')
+            submit_answer()
+            enter('largest_floor_m2', '350')
+            submit_answer()
+            enter('basement_depth_m', '0')
+            submit_answer()
+            assert '12 m / 350 m² / لا يوجد بدروم' in page.locator('#assistant-log').inner_text()
+            page.locator('#assistant-reset').click()
+            enter_gate('2')
+            page.locator('#chat-use').select_option('living')
+            enter('clear_height_m','2.55')
+            enter('area_m2','6')
+            enter('smallest_dimension_m','2.5')
+            page.locator('#chat-openingsStatus').select_option('unknown')
+            submit_answer()
+            assert 'EG-01 ·' in page.locator('#assistant-log').inner_text()
+            page.locator('#assistant-next').click()
+            page.locator('#chat-construction').select_option('component')
+            for field, value in {'width_m':'1','units_per_floor':'4','tread_m':'0.27','riser_m':'0.17',
+                                 'consecutive_steps':'14','handrail_m':'0.90','headroom_m':'2.10'}.items():
+                enter(field, value)
+            page.locator('#chat-landing_present').select_option('no')
+            submit_answer()
+            assert 'EG-04 ·' in page.locator('#assistant-log').inner_text()
+            page.locator('#assistant-next').click()
+            page.locator('#chat-serves_use').select_option('living')
+            enter('clear_width_m','0.7')
+            submit_answer()
+            assert 'EG-05 ·' in page.locator('#assistant-log').inner_text()
+            page.locator('#assistant-next').click()
+            assert page.locator('.violation:visible').count() == 4
+            assert page.locator('#fire-skip').is_visible()
+            assert 'القياسات المدخلة في المحادثة فقط' in page.locator('#report').inner_text()
+            with page.expect_download() as guide_info:
+                page.locator('#download-report').click()
+            guide_path = output / 'guided-report.md'
+            guide_info.value.save_as(str(guide_path))
+            assert guide_path.read_text(encoding='utf-8').count('\n## EG-') == 4
+            page.locator('#assistant-reset').click()
+            enter_gate('9')
+            for _ in range(3):
+                page.locator('#assistant-next').click()
+            assert 'غير معفى' in page.locator('#assistant-log').inner_text()
+            enter('exit_count','1')
+            enter('exit_width','0.8')
+            enter('exit_headroom','2.2')
+            submit_answer()
+            assert 'EG-07 ·' in page.locator('#assistant-log').inner_text()
+            page.locator('#assistant-next').click()
+            assert page.locator('.violation:visible').count() == 2
+            page.locator('[data-fix^="EG-07|"]').click()
+            assert 'قبل' in page.locator('#preview-content').inner_text()
+            assert 'بعد' in page.locator('#preview-content').inner_text()
+            snapshot = page.locator('#project-json').input_value()
+            page.locator('#actor').fill('Reviewer')
+            page.locator('#approve').click()
+            assert page.locator('#project-json').input_value() == snapshot
+            page.locator('[data-fix^="EG-08|"]').click()
+            page.locator('#decline').click()
+            assert 'تغيير مرفوض' in page.locator('#audit-events').inner_text()
+            assert not errors, errors
+            assert not requests, requests
             with page.expect_download():
                 page.locator('#download-audit').click()
             # Corrupting stored history must block new checks instead of discarding evidence.
@@ -150,7 +262,7 @@ with sync_playwright() as p:
             page.locator('#audit-error').wait_for(state='visible')
             assert page.locator('#preset-bad').is_disabled()
             assert not errors, errors
-        result = {'stage': args.stage, 'passed': True, 'violations': 19,
+        result = {'stage': args.stage, 'url': args.url, 'passed': True, 'violations': 19,
                   'downloaded_findings': report_text.count('\n## EG-'), 'page_errors': errors,
                   'external_requests': requests, 'sample_timings_ms': sample_timings}
         (output / (args.stage + '.json')).write_text(json.dumps(result, indent=2), encoding='utf-8')

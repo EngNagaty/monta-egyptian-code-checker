@@ -23,3 +23,17 @@ test('T09: stair ID warning precedes approval; decline has no model effect and r
  assert.equal(session.events().filter(e=>e.type==='change_applied').length,0);
  const events=session.events();events[0].actor='mutated';assert.notEqual(session.events()[0].actor,'mutated');
 });
+test('Review-only decisions record approval and rejection without applying a project change',()=>{
+ const session=createSession(project,engine,{illustrative:true});
+ const before=session.snapshot();
+ const finding=session.report().violations.find(v=>v.violation_id==='EG-07|escape-door|route-dimensions');
+ const review=session.preview(finding.violation_id);
+ assert.equal(review.reviewOnly,true);
+ assert.equal(review.changes[0].before,0.80);
+ assert.equal(review.changes[0].after,0.90);
+ session.approve(review.token,'Engineer');
+ session.decline(session.preview(finding.violation_id).token,'Engineer');
+ assert.deepEqual(session.snapshot(),before);
+ assert.equal(session.events().filter(event=>event.review_only&&event.decision).length,2);
+ assert.equal(session.events().some(event=>event.type==='change_applied'),false);
+});

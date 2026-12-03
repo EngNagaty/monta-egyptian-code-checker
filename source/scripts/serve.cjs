@@ -1,7 +1,7 @@
 // Optional localhost static preview; never receives or processes project data.
 const http=require('node:http');const fs=require('node:fs');const path=require('node:path');
 const root=path.resolve(__dirname,'../dist');
-const allowed=new Set(['index.html','app.css','app.js','engine.js','report.js','workflow.js','audit.js','rules-data.js','samples-data.js','rules.json','rules.schema.json']);
+const allowed=new Set(['index.html','app.css','app.js','assistant.js','engine.js','report.js','workflow.js','audit.js','rules-data.js','samples-data.js','rules.json','rules.schema.json']);
 const mime={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.json':'application/json; charset=utf-8'};
 const server=http.createServer((request,response)=>{
  if(!['GET','HEAD'].includes(request.method)){response.writeHead(405);response.end();return;}

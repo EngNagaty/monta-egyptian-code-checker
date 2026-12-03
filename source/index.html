@@ -14,6 +14,7 @@
   <script defer src="report.js"></script>
   <script defer src="workflow.js"></script>
   <script defer src="audit.js"></script>
+  <script defer src="assistant.js"></script>
   <script defer src="app.js"></script>
 </head>
 <body>
@@ -22,10 +23,23 @@
     <div class="toolbar"><span class="tag" data-i18n="version"></span><button class="btn small" id="language" type="button">English</button></div>
     <h1 data-i18n="title"></h1>
     <p class="lede" data-i18n="intro"></p>
-    <div class="disclaimer" data-i18n="disclaimer"></div>
+    <div class="disclaimer" data-i18n="appDisclaimer">الفحص ليس شهادة مطابقة — القرار النهائي للمهندس المسؤول</div>
     <p class="privacy" data-i18n="privacy"></p>
   </header>
-  <main>
+  <main class="workspace">
+    <aside class="assistant-panel" aria-labelledby="assistant-title">
+      <header class="assistant-header"><h2 id="assistant-title" data-i18n="assistantTitle"></h2><button type="button" class="btn small" id="assistant-reset" data-i18n="assistantReset"></button></header>
+      <ol id="assistant-log" class="assistant-log" aria-live="polite" aria-relevant="additions text"></ol>
+      <form id="assistant-form" novalidate autocomplete="off">
+        <div id="assistant-fields" class="assistant-fields"></div>
+        <p id="assistant-error" class="assistant-error" role="alert"></p>
+        <div class="actions assistant-actions">
+          <button type="submit" class="btn primary" id="assistant-send" data-i18n="assistantSend"></button>
+          <button type="button" class="btn" id="assistant-next" hidden></button>
+        </div>
+      </form>
+    </aside>
+    <div class="workspace-main">
     <section aria-labelledby="samples-title">
       <h2 id="samples-title" data-i18n="samples"></h2>
       <p class="sec-sub" data-i18n="draft"></p>
@@ -47,17 +61,25 @@
     </section>
     <section id="report-section" aria-labelledby="report-title" hidden>
       <div class="toolbar"><h2 id="report-title" data-i18n="report"></h2><button class="btn" id="download-report" data-i18n="download" type="button"></button></div>
+      <div id="severity-filters" class="filter-bar" role="group" aria-labelledby="filter-label">
+        <span id="filter-label" data-i18n="filterLabel"></span>
+        <button class="btn small" type="button" data-severity="all" aria-pressed="true" data-i18n="filterAll"></button>
+        <button class="btn small" type="button" data-severity="critical" aria-pressed="false" data-i18n="critical"></button>
+        <button class="btn small" type="button" data-severity="major" aria-pressed="false" data-i18n="major"></button>
+      </div>
       <div id="report" aria-live="polite"></div>
       <div class="actions"><button class="btn" type="button" id="undo" data-i18n="undo" disabled></button></div>
     </section>
-    <section id="catalogue-section"><h2 data-i18n="catalogue"></h2><p data-i18n="catalogueNote"></p><p id="measurement-info"></p><div id="rules-catalogue" class="rules-grid"></div></section>
+    <section id="catalogue-section"><h2 data-i18n="catalogue"></h2><p data-i18n="catalogueNote"></p><p id="measurement-info"></p><label for="rule-search" data-i18n="ruleSearch"></label><input id="rule-search" type="search" autocomplete="off"><p id="rule-search-count" role="status"></p><div id="rules-catalogue" class="rules-grid"></div></section>
     <section id="audit-section" hidden><div class="toolbar"><h2 data-i18n="audit"></h2><button id="download-audit" class="btn" type="button" data-i18n="downloadAudit"></button></div><p data-i18n="auditNote"></p><p data-i18n="auditLimits"></p><p id="audit-error" role="alert"></p><ol id="audit-events"></ol></section>
+    </div>
   </main>
   <dialog id="preview-dialog" aria-labelledby="preview-title">
     <h2 id="preview-title" data-i18n="preview"></h2>
     <div id="preview-content"></div>
     <div class="field"><label for="actor" data-i18n="actor"></label><input id="actor" type="text" maxlength="120" autocomplete="off"></div>
     <div class="actions"><button class="btn primary" id="approve" type="button" data-i18n="approve"></button><button class="btn" id="decline" type="button" data-i18n="decline"></button></div>
+    <button type="button" class="btn small" id="preview-close" data-i18n="previewClose"></button>
     <p id="preview-error" role="alert"></p>
   </dialog>
   <footer><p data-i18n="footer"></p></footer>

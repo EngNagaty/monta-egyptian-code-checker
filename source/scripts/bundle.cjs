@@ -9,7 +9,7 @@ const hash = content => `'sha256-${crypto.createHash('sha256').update(content).d
 const scripts = [];
 const css = read('app.css');
 let html = read('index.html')
-  .replace(/<script defer src="([\w.-]+\.js)"><\/script>/g, (_, file) => {
+  .replace(/^[\t ]*<script defer src="([\w.-]+\.js)"><\/script>\n/gm, (_, file) => {
     const source = read(file);
     if (/<\/script/i.test(source)) throw new Error(`Unexpected HTML closing tag in ${file}`);
     scripts.push(source);
@@ -17,7 +17,7 @@ let html = read('index.html')
   })
   .replace('<link rel="stylesheet" href="app.css">', () => `<style>${css}</style>`);
 
-if (scripts.length !== 7 || /<\/style/i.test(css)) throw new Error('Unexpected application assets');
+if (scripts.length !== 8 || /<\/style/i.test(css)) throw new Error('Unexpected application assets');
 html = html.replace("script-src 'self'; style-src 'self'", `script-src ${scripts.map(hash).join(' ')}; style-src ${hash(css)}`)
   .replace('</body>', () => `${scripts.map(source => `<script>${source}</script>`).join('\n')}\n</body>`);
 fs.writeFileSync(path.join(dist, 'standalone.html'), html);

@@ -5,7 +5,7 @@ const errors=validateRules(rules);if(errors.length)throw Error(errors.join('\n')
 fs.writeFileSync(path.join(root,'rules-data.js'),'globalThis.EGYPT_RULES = '+JSON.stringify(rules)+';\n');
 fs.writeFileSync(path.join(root,'samples-data.js'),'globalThis.EGYPT_SAMPLES = '+JSON.stringify(require('../fixtures/projects.cjs'))+';\n');
 const dist=path.join(root,'dist');fs.mkdirSync(dist,{recursive:true});
-const assets=['index.html','app.css','app.js','engine.js','report.js','workflow.js','audit.js','rules-data.js','samples-data.js','rules.json','rules.schema.json'];
+const assets=['index.html','app.css','app.js','assistant.js','engine.js','report.js','workflow.js','audit.js','rules-data.js','samples-data.js','rules.json','rules.schema.json'];
 for(const file of assets)fs.copyFileSync(path.join(root,file),path.join(dist,file));
 fs.writeFileSync(path.join(dist,'README.txt'),'افتح index.html في متصفح حديث. لا يلزم تثبيت أو اتصال.\nOpen index.html in a modern browser. No installation or connection required.\nIllustrative prototype only. No engineer-approved rules or direct Revit import.\n');
 console.log('Built local browser data bundles. No external dependencies, data uploads or approved rules.');
