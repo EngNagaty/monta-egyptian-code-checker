@@ -21,6 +21,9 @@
      const token=uid(),proposal={token,violation_id:violationId,rule_id:violation.rule_id,...clone(fix),reviewOnly,
        element_ar:violation.element_description,element_en:violation.element_description_en,level:violation.level,
        illustrative,requires_approval:true};
+     for(const change of proposal.changes){
+       change.unit ??= violation.evidence.find(item=>item.field===change.field)?.unit || (change.field==='area_m2'?'m²':'m');
+     }
      pending.set(token,proposal);append('fix_preview',{rule_id:proposal.rule_id,element_unique_id:proposal.unique_id,violation_id:violationId,proposal:proposal.changes,review_only:reviewOnly});
      return clone(proposal);
    }
@@ -58,7 +61,8 @@
      project=previous.before;append('change_undone',{transaction_id:previous.transactionId},actor.trim());run(actor.trim());return true;
    }
    run();
-   return {run,preview,approve,decline,undoLast,snapshot:()=>clone(project),report:()=>clone(report),events:()=>clone(events),canUndo:()=>undo.length>0};
+   return {run,preview,approve,decline,undoLast,snapshot:()=>clone(project),report:()=>clone(report),events:()=>clone(events),canUndo:()=>undo.length>0,
+     clearHistory(){events.length=0;pending.clear();}};
  }
  return {createSession};
 });

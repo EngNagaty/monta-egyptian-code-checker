@@ -16,6 +16,16 @@ test('T05: sketch and unknown stairs require review, never a pass; missing measu
   assert(engine.checkStairs([{...stair,handrail_m:null}]).reviews.length);
   assert.equal(engine.checkStairs([{...stair,landing_length_m:1}]).violations.length,1);
 });
+test('A missing required landing is reported explicitly, including with excessive steps',()=>{
+  const atLimit=engine.checkStairs([{...stair,landing_present:false}]).violations;
+  assert.equal(atLimit.length,1);
+  assert.equal(atLimit[0].check,'landing-missing');
+  assert.deepEqual(atLimit[0].evidence,[{field:'landing_present',measured:false,required:true,unit:'boolean'}]);
+  const overLimit=engine.checkStairs([{...stair,consecutive_steps:15,landing_present:false}]).violations;
+  assert.equal(overLimit.length,1);
+  assert(overLimit[0].evidence.some(item=>item.field==='landing_present'));
+  assert.equal(engine.checkStairs([{...stair,consecutive_steps:8,landing_present:false,landing_required:true}]).violations[0].check,'landing-missing');
+});
 test('T05: independently detect critical width and headroom violations',()=>{
   for(const mutation of [{width_m:1.09},{headroom_m:2.09}]){
     const result=engine.checkStairs([{...stair,...mutation}]);

@@ -53,7 +53,7 @@
    preview:'عرض الإصلاح',previewClose:'إغلاق المعاينة',why:'ليه ده مهم؟',
    reviewPreview:'المقارنة تعرض القيمة الحالية والهدف للمراجعة. الموافقة تسجّل المقترح للمتابعة الهندسية.',
    approveReview:'موافقة على المقترح',decisionRecorded:'آخر قرار',
-   guidedScope:'النطاق: القياسات المدخلة في المحادثة فقط. البنود التي لم تُدخل، ومنها البروزات والسطح ومسافات الارتحال والتهوية، تحتاج مراجعة.'
+   guidedScope:'النطاق: القياسات المدخلة في المحادثة فقط. البنود التي لم تُدخل خارج نطاق التقرير.'
  });
  Object.assign(copy.en,{
    appDisclaimer:'The check is not a certificate of compliance. The responsible engineer makes the final decision.',
@@ -63,7 +63,7 @@
    preview:'Show fix',previewClose:'Close preview',why:'Why it matters',
    reviewPreview:'The comparison shows the current value and the review target. Approval records the proposal for engineering follow-up.',
    approveReview:'Approve proposal for review',decisionRecorded:'Latest decision',
-   guidedScope:'Scope: measurements supplied in the chat only. Unentered items, including projections, roof, travel distances and ventilation, require review.'
+   guidedScope:'Scope: the report covers measurements supplied in the chat. Unentered items are outside its scope.'
  });
  const explanations = {
    'EG-01':['الارتفاع الصافي يؤثر على استخدام الغرفة والحركة فيها.','Clear height affects room use and movement.','راجع منسوب التشطيب والسقف وارفع الخلوص إلى القيمة الموضحة.','Review the finished floor and ceiling levels and increase clearance to the indicated value.'],
@@ -78,22 +78,51 @@
    'EG-11':['البروزات ممكن تؤثر على الخلوص فوق الطريق أو المسافات المطلوبة.','Projections can affect street clearance and required separation.','راجع موقع البروز وعمقه وارتفاعه بالنسبة للطريق.','Review the projection location, depth and height relative to the street.'],
    'EG-12':['مساحة خدمات السطح واستخدامها يحددان نطاق استخدام السطح.','Roof service area and use determine the scope of roof occupancy.','راجع المساحة أو الاستخدام وحدّث المخطط بعد الموافقة الهندسية.','Review the roof service area or use before updating the drawings.']
  };
- Object.assign(copy.ar,{downloadAudit:'تنزيل سجل التدقيق JSON',auditLimits:'السجل محلي، ويُضاف إليه فقط من داخل التطبيق مع بصمات تكشف التعديل. ليس سجلًا موثقًا من خادم؛ صاحب الجهاز يستطيع استبداله أو مسحه.',auditError:'تعذر التحقق من سجل التدقيق. أُوقف الفحص والتعديل حتى مراجعة السجل.',auditMemory:'التخزين المحلي غير متاح؛ نزّل السجل قبل إغلاق الصفحة.'});
- Object.assign(copy.en,{downloadAudit:'Download audit JSON',auditLimits:'The local log is append-only within the app and uses hashes to detect edits. It has no trusted server anchor; the device owner can replace or erase it.',auditError:'Cannot verify the audit log. Checking and editing are disabled pending review.',auditMemory:'Local storage is unavailable; download the log before closing this page.'});
- let auditLog,auditReady=false,auditInMemory=false,eventQueue=Promise.resolve();
+ Object.assign(copy.ar,{downloadAudit:'تنزيل سجل التدقيق JSON',clearAudit:'مسح سجل القرارات',
+   auditLimits:'السجل لهذه الجلسة فقط. نزّله لو محتاج تحتفظ به قبل فتح محادثة جديدة أو إعادة تحميل الصفحة.',
+   auditError:'تعذر تجهيز سجل التدقيق. امسح السجل لبدء سجل جديد.',
+   auditEmpty:'السجل فارغ.',auditPreparing:'جاري تجهيز ملف التدقيق…',auditCleared:'تم مسح سجل القرارات.',
+   unapproved:'بانتظار اعتماد مهندس',pendingFire:'لإعادة التحقق على نص 2026',deferred:'مؤجلة في هذه النسخة',unsupported:'خارج نطاق الفحص'});
+ Object.assign(copy.en,{downloadAudit:'Download audit JSON',clearAudit:'Clear decision log',
+   auditLimits:'The log belongs to this session. Download it to keep a copy before starting a new conversation or reloading.',
+   auditError:'Unable to prepare the audit log. Clear it to start a new log.',
+   auditEmpty:'The log is empty.',auditPreparing:'Preparing the audit file…',auditCleared:'Decision log cleared.',
+   unapproved:'Awaiting engineer approval',pendingFire:'Pending re-verification against the 2026 text',deferred:'Deferred in this release',unsupported:'Outside check scope'});
+ let auditLog,auditReady=false,eventQueue=Promise.resolve(),auditUrl=null,auditState='auditEmpty';
  function setAuditDisabled(disabled){
    document.querySelectorAll('#samples button,#run-import,#approve,#decline,#undo,.preview-fix').forEach(button=>{button.disabled=disabled;});
    assistant?.setEnabled(!disabled);
  }
  setAuditDisabled(true);
- function initializeAudit(){try{
-   let stored=[];
-   try{stored=JSON.parse(localStorage.getItem('egyptian-code-audit-v1')||'[]');}catch(error){if(error instanceof SyntaxError)throw error;auditInMemory=true;}
-   auditLog=EgyptAudit.createLog(stored,entries=>{try{localStorage.setItem('egyptian-code-audit-v1',JSON.stringify(entries));}catch{auditInMemory=true;$('audit-error').textContent=t('auditMemory');}});
-   auditLog.ready.then(()=>{stored.forEach(entry=>auditEntries.push(entry.event));auditReady=true;setAuditDisabled(false);renderAudit();}).catch(()=>{setAuditDisabled(true);$('audit-error').textContent=t('auditError');$('audit-section').hidden=false;});
- }catch{setAuditDisabled(true);$('audit-error').textContent=t('auditError');$('audit-section').hidden=false;}}
+ function setAuditFile(entries){
+   const previousUrl=auditUrl;
+   const link=$('download-audit');
+   auditUrl=entries.length?URL.createObjectURL(new Blob([JSON.stringify(entries,null,2)],{type:'application/json'})):null;
+   if(auditUrl)link.href=auditUrl;
+   else link.removeAttribute('href');
+   link.setAttribute('aria-disabled',String(!auditUrl));
+   if(previousUrl)setTimeout(()=>URL.revokeObjectURL(previousUrl),30000);
+ }
+ function initializeAudit(state='auditEmpty'){
+   auditLog=EgyptAudit.createLog();
+   eventQueue=Promise.resolve();
+   auditReady=true;
+   auditEntries.length=0;
+   auditState=state;
+   setAuditFile([]);
+   showError('','audit-error');
+   setAuditDisabled(false);
+   renderAudit();
+   renderReport();
+ }
  Object.assign(copy.ar,{catalogue:'كتالوج القواعد',catalogueNote:'20 قاعدة: 12 أساسية، 5 مؤجلة، و3 محظورة. لا اعتماد هندسي ضمن هذه الحزمة.',measurement:'EG-19 · طول المسار المرسوم',measurementNote:'معلومة من خط المسار المدخل فقط، وليست خوارزمية بحث عن مسار حول العوائق. لا عتبة قانونية ولا حكم نجاح أو فشل.',noMeasurement:'EG-19 · لا مسار محمّل للقياس — لا عتبة قانونية.',structureOnly:'محظورة — هيكل قياس أو اكتمال بيانات فقط، بلا عتبات.',thresholds:'مقادير القاعدة',must:'أساسية',should:'مؤجلة',could:'محظورة',source:'المصدر',exceptions:'استثناءات',livingUse:'معيشة',kitchenUse:'مطبخ',bathroomUse:'حمام',wcUse:'WC',guard_roomUse:'غرفة الحارس'});
  Object.assign(copy.en,{catalogue:'Rule catalogue',catalogueNote:'20 rules: 12 Must, 5 deferred Should and 3 blocked Could. This package contains no engineer approvals.',measurement:'EG-19 · Supplied route length',measurementNote:'Information from the supplied path polyline only; no obstacle-aware route search. No legal threshold and no pass/fail judgement.',noMeasurement:'EG-19 · No path supplied for measurement — no legal threshold.',structureOnly:'Blocked — measurement or data-completeness structure only, without thresholds.',thresholds:'Rule parameters',must:'Must',should:'Should',could:'Could',source:'Source',exceptions:'Exceptions',livingUse:'Living room',kitchenUse:'Kitchen',bathroomUse:'Bathroom',wcUse:'WC',guard_roomUse:'Guard room'});
+ copy.ar.catalogueNote='20 قاعدة: 12 أساسية، 5 مؤجلة، و3 خارج نطاق الفحص.';
+ copy.en.catalogueNote='20 rules: 12 core checks, 5 deferred, and 3 outside scope.';
+ copy.ar.could='خارج النطاق';
+ copy.en.could='Outside scope';
+ copy.ar.structureOnly='تُعرض هذه القاعدة للرجوع إليها من غير حدود أو نتائج فحص.';
+ copy.en.structureOnly='This rule is shown for reference without thresholds or findings.';
  const t=key=>copy[lang][key]??EgyptReport.messages[lang][key]??key;
  const valueText=value=>typeof value==='number'?String(Number(value.toFixed(6))):typeof value==='boolean'?(lang==='ar'?(value?'نعم':'لا'):(value?'Yes':'No')):String(value??'—');
  function download(name,text,type='text/plain;charset=utf-8'){
@@ -125,11 +154,14 @@
      const rule = ruleById.get(v.rule_id);
      const explanation = explanations[v.rule_id];
      const decision = decisions.get(v.violation_id);
-     html+='<article class="result fail violation" data-level="'+v.severity+'" data-violation-id="'+escape(v.violation_id)+'"><div class="r-head"><span class="r-id">'+v.rule_id+'</span><h3>'+escape(rule['name_'+lang])+'</h3><span class="badge '+(v.severity==='critical'?'crit':'major')+'">'+escape(t(v.severity))+'</span></div>';
+     const fix = v.evidence.some(item=>item.field==='landing_present')
+       ?(lang==='ar'?'أضف البسطة المطلوبة وراجع طولها وعدد الدرجات المتتالية.':'Add the required landing and review its length and the number of consecutive steps.')
+       :explanation[lang==='ar'?2:3];
+     html+='<article class="result fail violation" data-level="'+v.severity+'" data-violation-id="'+escape(v.violation_id)+'"><div class="r-head"><span class="r-id">'+v.rule_id+'</span><h3>'+escape(rule['name_'+lang])+'</h3>'+severityBadge(v.severity)+'</div>';
      html+='<p class="element-name">'+escape(v['element_description'+(lang==='en'?'_en':'')])+'</p>';
-     html+='<p class="status-note">'+escape(v['status_note_'+lang])+'</p><dl class="evidence">'+v.evidence.map(e=>'<div><dt>'+escape(copy[lang].fields[e.field]||e.field)+'</dt><dd>'+escape(t('measured'))+': <b>'+escape(valueText(e.measured))+'</b> '+escape(e.unit)+' · '+escape(t('required'))+': <b>'+escape(valueText(e.required))+'</b> '+escape(e.unit)+'</dd></div>').join('')+'</dl>';
+     html+='<p class="status-note">'+escape(ruleStatus(rule))+'</p><dl class="evidence">'+v.evidence.map(e=>'<div><dt>'+escape(fieldLabel(e.field))+'</dt><dd>'+escape(t('measured'))+': <b>'+escape(measurementText(e.measured,e))+'</b> · '+escape(t('required'))+': <b>'+escape(measurementText(e.required,e))+'</b></dd></div>').join('')+'</dl>';
      html+='<p><b>'+escape(t('citation'))+':</b> '+escape(v['code_citation'+(lang==='en'?'_en':'')])+'</p>';
-     html+='<p><b>'+escape(t('why'))+'</b> '+escape(explanation[lang==='ar'?0:1])+'</p><p><b>'+escape(t('fix'))+':</b> '+escape(explanation[lang==='ar'?2:3])+'</p>';
+     html+='<p><b>'+escape(t('why'))+'</b> '+escape(explanation[lang==='ar'?0:1])+'</p><p><b>'+escape(t('fix'))+':</b> '+escape(fix)+'</p>';
      if(decision)html+='<p class="decision-state">'+escape(t('decisionRecorded')+' · '+t(decision))+'</p>';
      html+='<button type="button" class="btn preview-fix" data-fix="'+escape(v.violation_id)+'"'+(auditReady?'':' disabled')+'>'+escape(t('preview'))+'</button>';
      html+='</article>';
@@ -140,6 +172,21 @@
    $('report').querySelectorAll('[data-fix]').forEach(button=>button.addEventListener('click',()=>openPreview(button.dataset.fix)));
    $('undo').disabled=!auditReady||!session?.canUndo();
    applySeverityFilter();
+ }
+ function measurementText(value,item){return EgyptReport.formatMeasurement(value,item.unit,item.field,lang);}
+ function fieldLabel(field){
+   if(field==='landing_present')return lang==='ar'?'البسطة':'Landing';
+   return copy[lang].fields[field]||field;
+ }
+ function severityBadge(severity){
+   const style={critical:'crit',major:'major',minor:'minor'}[severity];
+   return '<span class="badge sev '+style+'">'+escape(t(severity))+'</span>';
+ }
+ function ruleStatus(rule){
+   if(rule.status==='pending-2026-reverification')return t('pendingFire');
+   if(rule.priority==='Should')return t('deferred');
+   if(rule.priority==='Could')return t('unsupported');
+   return rule.status==='approved'?rule['status_note_'+lang]:t('unapproved');
  }
  function applySeverityFilter(){
    let shown=0;
@@ -157,11 +204,12 @@
    if(!pendingProposal)return;const p=pendingProposal;
    $('approve').textContent=t(p.reviewOnly?'approveReview':'approve');
    $('preview-content').innerHTML='<p>'+escape(t(p.reviewOnly?'reviewPreview':'previewNote'))+'</p><p><b>'+escape(p['element_'+lang])+'</b> · '+escape(p.unique_id)+' · '+escape(p.level||'—')+' · '+p.rule_id+'</p>'+
-     p.changes.map(change=>'<div class="comparison"><strong>'+escape(copy[lang].fields[change.field]||change.field)+'</strong><dl><div><dt>'+escape(t('before'))+'</dt><dd>'+escape(valueText(change.before))+' '+escape(change.unit||'')+'</dd></div><div><dt>'+escape(t('after'))+'</dt><dd>'+escape(valueText(change.after))+' '+escape(change.unit||'')+'</dd></div></dl></div>').join('')+
+     p.changes.map(change=>'<div class="comparison"><strong>'+escape(fieldLabel(change.field))+'</strong><dl><div><dt>'+escape(t('before'))+'</dt><dd>'+escape(measurementText(change.before,change))+'</dd></div><div><dt>'+escape(t('after'))+'</dt><dd>'+escape(measurementText(change.after,change))+'</dd></div></dl></div>').join('')+
      (p.id_loss_warning?'<div class="disclaimer" id="id-loss-warning">'+escape(t('idWarning'))+'</div>':'');
  }
  function renderAudit(){
-   $('audit-section').hidden=!auditEntries.length;
+   $('audit-state').textContent=auditState?t(auditState):'';
+   $('clear-audit').disabled=auditReady&&!auditEntries.length;
    $('audit-events').innerHTML=auditEntries.slice(-30).map(event=>'<li><b>'+escape(t(event.type))+'</b> · '+escape(event.actor==='local-session'?t('localActor'):event.actor)+' · '+escape(new Date(event.at).toLocaleString(lang,{timeZone:'Africa/Cairo'}))+(event.element_unique_id?' · <span class="mono">'+escape(event.element_unique_id)+'</span>':'')+'</li>').join('');
  }
  function thresholdText(r){
@@ -183,9 +231,16 @@
    };return list[r.rule_id]();
  }
  function renderCatalogue(){
-   $('rules-catalogue').innerHTML=EGYPT_RULES.map(r=>'<article class="rule" data-rule="'+r.rule_id+'"><div class="r-top"><span class="r-id">'+r.rule_id+'</span><span class="tag">'+escape(t(r.priority.toLowerCase()))+'</span></div><h3>'+escape(r['name_'+lang])+'</h3><p class="status-note">'+escape(r['status_note_'+lang])+'</p><p>'+escape(thresholdText(r))+'</p><p class="meta">'+escape(t('source'))+': '+escape(lang==='ar'?r.code+' — '+r.article:(r.code==='ECP 305'?'Earlier ECP 305 source excerpts':r.rule_id==='EG-17'?'Law 119 Article 15; Regulations Article 19':'Executive Regulations of Law 119/2008 — Article '+r.article))+'</p><p class="meta mono">'+r.status+' · v'+r.version+'</p></article>').join('');
    const measurement=engine.measurePolyline(current?.full_travel?.path_points);
-   $('measurement-info').textContent=measurement.distance_m===null?t('noMeasurement'):t('measurement')+': '+valueText(measurement.distance_m)+' m — '+t('measurementNote');
+   $('rules-catalogue').innerHTML=EGYPT_RULES.map(r=>{
+     const pathDetail=r.rule_id==='EG-19'&&measurement.distance_m!==null
+       ?'<p class="notice">'+escape(t('measurement')+' · '+measurementText(measurement.distance_m,{unit:'m'}))+'<br>'+escape(t('measurementNote'))+'</p>':'';
+     return '<article class="rule" data-rule="'+r.rule_id+'"><div class="r-top"><span class="r-id">'+r.rule_id+'</span>'+
+       '<div class="rule-badges"><span class="tag">'+escape(t(r.priority.toLowerCase()))+'</span>'+severityBadge(r.severity)+'</div></div>'+
+       '<h3>'+escape(r['name_'+lang])+'</h3><p class="status-note">'+escape(ruleStatus(r))+'</p>'+
+       '<p>'+escape(thresholdText(r))+'</p><p class="meta">'+escape(t('source'))+': '+escape(EgyptCode.citation(r,lang))+'</p>'+
+       pathDetail+'<p class="meta mono">v'+r.version+'</p></article>';
+   }).join('');
    applyCatalogueSearch();
  }
  function normalizeSearch(value){
@@ -207,8 +262,30 @@
  function recordEvent(event,modelSnapshot){
    if(!auditReady)throw Error('Audit not ready');
    event.rule_versions=Object.fromEntries(EGYPT_RULES.map(r=>[r.rule_id,r.version]));
-   auditEntries.push(event);renderAudit();
-   eventQueue=eventQueue.then(async()=>{event.model_digest=await EgyptAudit.fingerprint(modelSnapshot);await auditLog.append(event);}).catch(()=>{auditReady=false;setAuditDisabled(true);$('audit-error').textContent=t('auditError');});
+   const log=auditLog;
+   auditEntries.push(event);
+   const sequence=auditEntries.length;
+   auditState='auditPreparing';
+   setAuditFile([]);
+   renderAudit();
+   eventQueue=eventQueue.then(async()=>{
+     if(log!==auditLog)return;
+     event.model_digest=await EgyptAudit.fingerprint(modelSnapshot);
+     await log.append(event);
+     if(log!==auditLog||sequence!==auditEntries.length)return;
+     const entries=await log.snapshot();
+     if(log!==auditLog||sequence!==auditEntries.length)return;
+     setAuditFile(entries);
+     auditState='';
+     renderAudit();
+   }).catch(()=>{
+     if(log!==auditLog)return;
+     auditReady=false;
+     auditState='';
+     setAuditDisabled(true);
+     renderAudit();
+     showError('auditError','audit-error');
+   });
  }
  function translate(){
    document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';document.title=t('title');
@@ -217,7 +294,7 @@
    assistant?.translate(lang);
    if($('error').dataset.message)$('error').textContent=t($('error').dataset.message);
    if($('preview-error').dataset.message)$('preview-error').textContent=t($('preview-error').dataset.message);
-   if(auditInMemory)$('audit-error').textContent=t('auditMemory');
+   if($('audit-error').dataset.message)$('audit-error').textContent=t($('audit-error').dataset.message);
  }
  function showError(key,target='error'){const element=$(target);element.dataset.message=key;element.textContent=key?t(key):'';}
  function run(){
@@ -268,9 +345,10 @@
    if(!$('actor').value.trim()){showError('actorRequired');return;}
    session.undoLast($('actor').value.trim());current=session.snapshot();lastReport=session.report();lastReport.guided=current.guided===true;$('project-json').value=JSON.stringify(current,null,2);renderReport();
  });
- $('download-audit').addEventListener('click',async()=>{
-   try{await eventQueue;const entries=await auditLog.snapshot();download('egyptian-code-audit.json',JSON.stringify(entries,null,2),'application/json');}
-   catch{$('audit-error').textContent=t('auditError');}
+ $('clear-audit').addEventListener('click',()=>{
+   session?.clearHistory();
+   try{localStorage.removeItem('egyptian-code-audit-v1');}catch{}
+   initializeAudit('auditCleared');
  });
  assistant=EgyptAssistant.mount(engine,project=>{
    current=project;isSample=true;
@@ -278,6 +356,15 @@
    document.querySelectorAll('#samples button').forEach(button=>button.setAttribute('aria-pressed','false'));
    showError('');
    run();
+ },()=>{
+   if($('preview-dialog').open)$('preview-dialog').close();
+   session=null;current=null;lastReport=null;
+   $('project-json').value='';
+   $('report-section').hidden=true;
+   document.querySelectorAll('#samples button').forEach(button=>button.setAttribute('aria-pressed','false'));
+   showError('');
+   initializeAudit();
+   renderCatalogue();
  });
  translate();
  initializeAudit();

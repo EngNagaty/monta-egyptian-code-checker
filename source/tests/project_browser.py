@@ -37,10 +37,22 @@ with sync_playwright() as p:
             assert response and response.status == 200 and page.url == args.url
             assert response.body() == Path(args.html).read_bytes(), 'Published HTML differs from tested bundle'
         assert page.get_by_text('الفحص ليس شهادة مطابقة — القرار النهائي للمهندس المسؤول', exact=True).is_visible()
+        assert page.locator('#audit-events li').count() == 0
+        assert page.locator('#download-audit').get_attribute('href') is None
+        assert page.locator('#measurement-info').count() == 0
         page.locator('#preset-bad').click(timeout=5000)
         page.locator('.violation').first.wait_for(state='visible', timeout=5000)
         assert page.locator('.violation').count() == 19
         assert 'لا شهادة امتثال' in page.locator('#report').inner_text()
+        assert page.locator('[data-rule="EG-01"] .badge.sev.major').inner_text() == 'كبيرة'
+        for rule in ('EG-07', 'EG-08', 'EG-09', 'EG-10'):
+            assert page.locator('[data-rule="' + rule + '"]').inner_text().count('ECP 305') == 1
+        assert 'blocked' not in page.locator('#rules-catalogue').inner_text()
+        assert 'طول المسار' in page.locator('[data-rule="EG-19"] .notice').inner_text()
+        evidence = page.locator('#report .evidence').all_inner_texts()
+        assert any('35%' in text for text in evidence)
+        assert any('15 درجة' in text for text in evidence)
+        assert not re.search(r'\b(fraction|count|boolean)\b', ' '.join(evidence))
         with page.expect_download() as download_info:
             page.locator('#download-report').click()
         download = download_info.value
@@ -119,6 +131,7 @@ with sync_playwright() as p:
             english = english_path.read_text(encoding='utf-8')
             assert 'not a compliance certificate' in english
             assert not re.search(r'[\u0621-\u064a]', english)
+            assert '15 steps' in english and '35%' in english
             page.screenshot(path=str(output / 'desktop-en.png'), full_page=False)
             for width in [320, 390, 768]:
                 page.set_viewport_size({'width': width, 'height': 844})
@@ -185,6 +198,8 @@ with sync_playwright() as p:
             page.locator('#language').click()
             assert page.locator('html').get_attribute('lang') == 'ar'
             page.locator('#assistant-reset').click()
+            assert page.locator('#audit-events li').count() == 0
+            assert page.locator('#download-audit').get_attribute('href') is None
             enter('top_floor_m', '-2')
             page.locator('#assistant-send').click()
             assert page.locator('#assistant-error').inner_text()
@@ -212,20 +227,24 @@ with sync_playwright() as p:
             page.locator('#chat-landing_present').select_option('no')
             submit_answer()
             assert 'EG-04 ·' in page.locator('#assistant-log').inner_text()
+            assert 'لا توجد بسطة' in page.locator('#assistant-log').inner_text()
             page.locator('#assistant-next').click()
             page.locator('#chat-serves_use').select_option('living')
             enter('clear_width_m','0.7')
             submit_answer()
             assert 'EG-05 ·' in page.locator('#assistant-log').inner_text()
             page.locator('#assistant-next').click()
-            assert page.locator('.violation:visible').count() == 4
+            assert page.locator('.violation:visible').count() == 5
+            assert page.locator('[data-violation-id$="|landing-missing"]').is_visible()
+            assert 'EG-12' not in page.locator('#report').inner_text()
+            assert page.locator('[data-rule="EG-19"] .notice').count() == 0
             assert page.locator('#fire-skip').is_visible()
             assert 'القياسات المدخلة في المحادثة فقط' in page.locator('#report').inner_text()
             with page.expect_download() as guide_info:
                 page.locator('#download-report').click()
             guide_path = output / 'guided-report.md'
             guide_info.value.save_as(str(guide_path))
-            assert guide_path.read_text(encoding='utf-8').count('\n## EG-') == 4
+            assert guide_path.read_text(encoding='utf-8').count('\n## EG-') == 5
             page.locator('#assistant-reset').click()
             enter_gate('9')
             for _ in range(3):
@@ -250,17 +269,32 @@ with sync_playwright() as p:
             assert 'تغيير مرفوض' in page.locator('#audit-events').inner_text()
             assert not errors, errors
             assert not requests, requests
-            with page.expect_download():
+            with page.expect_download() as decision_audit:
                 page.locator('#download-audit').click()
-            # Corrupting stored history must block new checks instead of discarding evidence.
-            page.evaluate("""() => {
-                const entries = JSON.parse(localStorage.getItem('egyptian-code-audit-v1'));
-                entries[0].event.actor = 'tampered';
-                localStorage.setItem('egyptian-code-audit-v1', JSON.stringify(entries));
-            }""")
+            audit_file = output / 'decision-audit.json'
+            assert decision_audit.value.suggested_filename == 'egyptian-code-audit.json'
+            decision_audit.value.save_as(str(audit_file))
+            decisions = json.loads(audit_file.read_text(encoding='utf-8'))
+            assert decisions[0]['sequence'] == 1
+            assert {entry['event'].get('decision') for entry in decisions}.issuperset({'approved', 'declined'})
+            page.locator('#clear-audit').click()
+            assert 'تم مسح سجل القرارات' in page.locator('#audit-state').inner_text()
+            assert page.locator('#audit-events li').count() == 0
+            assert page.locator('#download-audit').get_attribute('href') is None
+            assert page.locator('#project-json').input_value() == snapshot
+            page.locator('#preset-bad').click()
+            with page.expect_download() as restarted_audit:
+                page.locator('#download-audit').click()
+            restart_path = output / 'new-session-audit.json'
+            restarted_audit.value.save_as(str(restart_path))
+            restarted = json.loads(restart_path.read_text(encoding='utf-8'))
+            assert len(restarted) == 1 and restarted[0]['sequence'] == 1
+            # A malformed log left by an older release must not affect a fresh page.
+            page.evaluate("localStorage.setItem('egyptian-code-audit-v1','invalid legacy data')")
             page.reload(wait_until='networkidle')
-            page.locator('#audit-error').wait_for(state='visible')
-            assert page.locator('#preset-bad').is_disabled()
+            assert page.locator('#audit-events li').count() == 0
+            assert page.locator('#download-audit').get_attribute('href') is None
+            assert page.locator('#preset-bad').is_enabled()
             assert not errors, errors
         result = {'stage': args.stage, 'url': args.url, 'passed': True, 'violations': 19,
                   'downloaded_findings': report_text.count('\n## EG-'), 'page_errors': errors,

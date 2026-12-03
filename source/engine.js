@@ -6,6 +6,16 @@
   const valid=(n,min=0)=>typeof n==='number'&&Number.isFinite(n)&&n>=min;
   const positive=n=>valid(n)&&n>0;
   const clone=value=>JSON.parse(JSON.stringify(value));
+  function citation(rule, lang='ar', includeEdition=false){
+    if(rule.code==='ECP 305'){
+      const excerpt=rule.article.replace(/^ECP 305(?:\s*—\s*)?/,'').trim();
+      const description=lang==='ar'?excerpt:{'الجزء الأول':'Part 1','ملخصات':'summaries'}[excerpt];
+      return description?'ECP 305 — '+description:'ECP 305';
+    }
+    if(lang==='ar')return [rule.code,rule.article,includeEdition?rule.edition:null].filter(Boolean).join(' — ');
+    if(rule.rule_id==='EG-17')return 'Law 119 Article 15; Regulations Article 19';
+    return 'Executive Regulations of Law 119/2008 — Article '+rule.article+(includeEdition&&rule.decree?' — '+rule.decree:'');
+  }
   function createEngine(ruleList){
     const rules=new Map(ruleList.map(rule=>[rule.rule_id,clone(rule)]));
     const rule=id=>rules.get(id);
@@ -26,10 +36,10 @@
     function issue(out,id,element,check,evidence,changes=[],collection=null,severity=null){
       const r=rule(id);
       out.violations.push({violation_id:[id,element.unique_id,check].join('|'),rule_id:id,rule_version:r.version,
-        code_citation:r.code+' — '+r.article+' — '+r.edition,
+        code_citation:citation(r,'ar',true),
         element_unique_id:element.unique_id,element_description:element.name_ar||element.name||element.unique_id,
         element_description_en:element.name_en||element.name||element.unique_id,level:element.level||'',
-        code_citation_en:r.code==='ECP 305'?'Earlier ECP 305 source excerpts — pending re-verification against the 2026 text':'Executive Regulations of Law 119/2008 — Article '+r.article+' — '+r.decree,
+        code_citation_en:citation(r,'en',true),
         check,severity:severity||r.severity,evidence,status:'provisional',rule_status:r.status,
         status_note_ar:r.status_note_ar,status_note_en:r.status_note_en,
         proposed_fix:clone(r.fix_template),
@@ -113,11 +123,21 @@
         else checks.push(['width_m',stair.units_per_floor>p.unit_boundary?p.min_width_many_units_m:p.min_width_m,'min','critical']);
         if(stair.landing_present===true&&positive(stair.tread_m))checks.push(['landing_length_m',p.landing_treads*stair.tread_m,'min','major']);
         else if(stair.landing_present!==false)review(out,'EG-04',stair,'missing-landing-data');
+        const missingRequiredLanding=stair.landing_present===false &&
+          (stair.landing_required===true || (Number.isInteger(stair.consecutive_steps) && stair.consecutive_steps>=p.max_steps));
+        const missingLandingEvidence={field:'landing_present',measured:false,required:true,unit:'boolean'};
         for(const [field,required,direction,severity] of checks){
           if(!positive(stair[field])||(field==='consecutive_steps'&&!Number.isInteger(stair[field]))){review(out,'EG-04',stair,'missing-'+field);continue;}
-          if(direction==='min'?below(stair[field],required):above(stair[field],required))issue(out,'EG-04',stair,field,
-            [{field,measured:stair[field],required,unit:field==='consecutive_steps'?'count':'m'}],
-            [{field,before:stair[field],after:required}],'stairs',severity);
+          if(direction==='min'?below(stair[field],required):above(stair[field],required)){
+            const evidence=[{field,measured:stair[field],required,unit:field==='consecutive_steps'?'count':'m'}];
+            const combined=field==='consecutive_steps'&&missingRequiredLanding;
+            if(combined)evidence.push(missingLandingEvidence);
+            issue(out,'EG-04',stair,field,evidence,
+              combined?[]:[{field,before:stair[field],after:required}],'stairs',severity);
+          }
+        }
+        if(missingRequiredLanding && !(stair.consecutive_steps>p.max_steps && Number.isInteger(stair.consecutive_steps))){
+          issue(out,'EG-04',stair,'landing-missing',[missingLandingEvidence],[],'stairs','major');
         }
       }return out;
     }
@@ -298,7 +318,10 @@
       for(const collection of ['rooms','stairs','doors','projections','escape_elements','exit_floors','escape_doors','unit_travel','stair_ventilation']){
         if(!Array.isArray(project[collection])||project[collection].some(el=>!el||typeof el!=='object')){out.blocked=true;out.reason='invalid-project-structure';return out;}
       }
-      const all=[...project.rooms,...project.stairs,...project.doors,...project.projections,...project.escape_elements,...project.exit_floors,...project.escape_doors,...project.unit_travel,...project.stair_ventilation,project.roof_services];
+      const all=[...project.rooms,...project.stairs,...project.doors,...project.projections,...project.escape_elements,...project.exit_floors,...project.escape_doors,...project.unit_travel,...project.stair_ventilation];
+      const roof=project.roof_services;
+      const hasRoofData=roof!=null&&['classification','area_m2','ground_floor_m2','forms_residential_unit'].some(key=>roof[key]!=null);
+      if(hasRoofData)all.push(roof);
       const ids=new Set();
       for(const element of all){
         if(!element||typeof element.unique_id!=='string'||!element.unique_id.trim()||ids.has(element.unique_id)){
@@ -308,7 +331,8 @@
       out.gate=checkExemption(project);
       const fire=checkFire(project);out.fire_executed=fire.executed;out.fire_skip_reason=fire.skip_reason||null;
       const batches=[checkRoomHeights(project.rooms),checkRoomSizes(project.rooms),checkOpenings(project.rooms),
-        checkStairs(project.stairs),checkDoors(project.doors),checkProjections(project.projections,project.street_width_m),checkRoofServices(project.roof_services),fire];
+        checkStairs(project.stairs),checkDoors(project.doors),checkProjections(project.projections,project.street_width_m),fire];
+      if(hasRoofData)batches.push(checkRoofServices(roof));
       for(const result of batches){out.violations.push(...result.violations);out.reviews.push(...result.reviews);}
       out.violations.sort((a,b)=>a.violation_id.localeCompare(b.violation_id));
       out.counts={total:out.violations.length,critical:out.violations.filter(v=>v.severity==='critical').length,
@@ -325,5 +349,5 @@
     }
     return {checkExemption,checkRoomHeights,checkRoomSizes,checkOpenings,checkStairs,checkDoors,checkProjections,checkRoofServices,checkFire,runtimeReadiness,runCheck,measurePolyline,checkFireRatingData};
   }
-  return {createEngine};
+  return {createEngine,citation};
 });

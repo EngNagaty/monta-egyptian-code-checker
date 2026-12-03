@@ -31,7 +31,9 @@
       number('width_m','عرض الشوط (م)','Flight width (m)'), number('units_per_floor','عدد الوحدات في الدور','Units per floor',{integer:true}),
       number('tread_m','النائمة (م)','Tread depth (m)'), number('riser_m','القائمة (م)','Riser height (m)'),
       number('consecutive_steps','عدد الدرجات المتتالية','Consecutive steps',{integer:true}), number('handrail_m','ارتفاع الدرابزين (م)','Handrail height (m)'),
-      number('headroom_m','الارتفاع الصافي (م)','Headroom (m)'), select('landing_present','توجد بسطة','Landing present',yesNo),
+      number('headroom_m','الارتفاع الصافي (م)','Headroom (m)'), select('landing_present','هل توجد البسطة المطلوبة؟','Is the required landing present?',[
+        ['yes','توجد بسطة','Landing present'],['no','لا توجد بسطة','Landing missing'],['unknown','غير معروف / غير منطبق','Unknown / not applicable']
+      ]),
       number('landing_length_m','طول البسطة (م)','Landing length (m)',{when:['landing_present','yes']})
     ]},
     {key:'doors', question:pair('أضف عرض كل باب واستخدامه.','Add the clear width and use of each door.'), fields:[
@@ -56,7 +58,7 @@
     .replace(/[٠-٩۰-۹]/g, digit => String(digit.charCodeAt(0) & 15))
     .replace(/[٫,]/g, '.').replace(/٬/g, '');
 
-  function mount(engine, onComplete) {
+  function mount(engine, onComplete, onReset) {
     const form = byId('assistant-form');
     const fields = byId('assistant-fields');
     const transcript = byId('assistant-log');
@@ -70,8 +72,7 @@
       state = {step:0, messages:[], saved:0, done:false, error:null, project:{
         project_id:crypto.randomUUID(), illustrative:true, guided:true, use:'residential',
         name_ar:'مشروع من المحادثة', name_en:'Guided project', rooms:[], stairs:[], doors:[], projections:[],
-        escape_elements:[], exit_floors:[], escape_doors:[], unit_travel:[], stair_ventilation:[],
-        roof_services:{unique_id:'roof-unreviewed'}
+        escape_elements:[], exit_floors:[], escape_doors:[], unit_travel:[], stair_ventilation:[]
       }};
       addMessage(pair(labels.ar.intro,labels.en.intro));
       question();
@@ -175,7 +176,10 @@
         return [engine.checkRoomHeights([room]),engine.checkRoomSizes([room]),engine.checkOpenings([room])];
       }
       if (key==='stairs') {
-        const stair = {...item('stair',project.stairs.length+1),...answer,landing_present:answer.landing_present==='yes'};
+        const {landing_present,...dimensions} = answer;
+        const stair = {...item('stair',project.stairs.length+1),...dimensions};
+        if (landing_present==='yes') stair.landing_present = true;
+        if (landing_present==='no') Object.assign(stair,{landing_present:false,landing_required:true});
         project.stairs.push(stair);
         return [engine.checkStairs([stair])];
       }
@@ -196,9 +200,12 @@
     function summary(batches) {
       const findings = batches.flatMap(batch=>batch.violations);
       const reviews = batches.reduce((count,batch)=>count+batch.reviews.length,0);
-      const measurements = findings.flatMap(finding=>finding.evidence.map(e=>
-        finding.rule_id+' · '+e.measured+' → '+e.required+' '+e.unit)).join('\n');
-      return Object.fromEntries(['ar','en'].map(l=>[l,findings.length+' '+labels[l].result+' · '+reviews+' '+labels[l].review+(measurements?'\n'+measurements:'')]));
+      return Object.fromEntries(['ar','en'].map(l=>{
+        const format=(e,value)=>EgyptReport.formatMeasurement(value,e.unit,e.field,l);
+        const measurements=findings.flatMap(finding=>finding.evidence.map(e=>
+          finding.rule_id+' · '+format(e,e.measured)+' → '+format(e,e.required))).join('\n');
+        return [l,findings.length+' '+labels[l].result+' · '+reviews+' '+labels[l].review+(measurements?'\n'+measurements:'')];
+      }));
     }
     form.addEventListener('submit', event => {
       event.preventDefault();
@@ -252,7 +259,7 @@
       drawForm();
       drawMessages();
     });
-    byId('assistant-reset').addEventListener('click',reset);
+    byId('assistant-reset').addEventListener('click',()=>{onReset();reset();});
     reset();
     return {
       translate(nextLanguage) {lang=nextLanguage;drawForm(true);drawMessages();},

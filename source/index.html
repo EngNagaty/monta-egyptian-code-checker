@@ -70,8 +70,20 @@
       <div id="report" aria-live="polite"></div>
       <div class="actions"><button class="btn" type="button" id="undo" data-i18n="undo" disabled></button></div>
     </section>
-    <section id="catalogue-section"><h2 data-i18n="catalogue"></h2><p data-i18n="catalogueNote"></p><p id="measurement-info"></p><label for="rule-search" data-i18n="ruleSearch"></label><input id="rule-search" type="search" autocomplete="off"><p id="rule-search-count" role="status"></p><div id="rules-catalogue" class="rules-grid"></div></section>
-    <section id="audit-section" hidden><div class="toolbar"><h2 data-i18n="audit"></h2><button id="download-audit" class="btn" type="button" data-i18n="downloadAudit"></button></div><p data-i18n="auditNote"></p><p data-i18n="auditLimits"></p><p id="audit-error" role="alert"></p><ol id="audit-events"></ol></section>
+    <section id="catalogue-section"><h2 data-i18n="catalogue"></h2><p data-i18n="catalogueNote"></p><label for="rule-search" data-i18n="ruleSearch"></label><input id="rule-search" type="search" autocomplete="off"><p id="rule-search-count" role="status"></p><div id="rules-catalogue" class="rules-grid"></div></section>
+    <section id="audit-section">
+      <div class="toolbar">
+        <h2 data-i18n="audit"></h2>
+        <div class="audit-actions">
+          <a id="download-audit" class="btn" role="button" download="egyptian-code-audit.json" aria-disabled="true" data-i18n="downloadAudit"></a>
+          <button id="clear-audit" class="btn" type="button" data-i18n="clearAudit"></button>
+        </div>
+      </div>
+      <p data-i18n="auditLimits"></p>
+      <p id="audit-state" role="status"></p>
+      <p id="audit-error" role="alert"></p>
+      <ol id="audit-events"></ol>
+    </section>
     </div>
   </main>
   <dialog id="preview-dialog" aria-labelledby="preview-title">
