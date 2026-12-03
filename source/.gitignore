@@ -1,0 +1,6 @@
+/artifacts/
+/dist/
+/node_modules/
+/rules-data.js
+/samples-data.js
+__pycache__/

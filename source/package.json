@@ -1,0 +1,12 @@
+{
+  "name": "egyptian-code-checker",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "validate:rules": "node scripts/validate-rules.cjs",
+    "test": "node --test tests/*.test.cjs",
+    "test:accuracy": "node scripts/accuracy.cjs",
+    "build": "node scripts/build.cjs",
+    "start": "node scripts/serve.cjs"
+  }
+}

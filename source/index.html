@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="app.css">
+  <title>فاحص الكود المصري — نسخة توضيحية</title>
+  <script defer src="rules-data.js"></script>
+  <script defer src="samples-data.js"></script>
+  <script defer src="engine.js"></script>
+  <script defer src="report.js"></script>
+  <script defer src="workflow.js"></script>
+  <script defer src="audit.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div class="toolbar"><span class="tag" data-i18n="version"></span><button class="btn small" id="language" type="button">English</button></div>
+    <h1 data-i18n="title"></h1>
+    <p class="lede" data-i18n="intro"></p>
+    <div class="disclaimer" data-i18n="disclaimer"></div>
+    <p class="privacy" data-i18n="privacy"></p>
+  </header>
+  <main>
+    <section aria-labelledby="samples-title">
+      <h2 id="samples-title" data-i18n="samples"></h2>
+      <p class="sec-sub" data-i18n="draft"></p>
+      <div class="sample-grid" id="samples">
+        <button class="btn" id="preset-ok" type="button" data-i18n="ok" aria-pressed="false"></button>
+        <button class="btn" id="preset-deep-basement" type="button" data-i18n="deepBasement" aria-pressed="false"></button>
+        <button class="btn" id="preset-tower" type="button" data-i18n="tower" aria-pressed="false"></button>
+        <button class="btn" id="preset-bad" type="button" data-i18n="bad"></button>
+      </div>
+      <details class="editor-panel"><summary data-i18n="importTitle"></summary>
+        <p data-i18n="importNote"></p>
+        <label for="import-file" data-i18n="chooseFile"></label>
+        <input id="import-file" type="file" accept=".json,application/json">
+        <label for="project-json" data-i18n="jsonData"></label>
+        <textarea id="project-json" dir="ltr" rows="10" spellcheck="false"></textarea>
+        <div class="actions"><button type="button" class="btn primary" id="run-import" data-i18n="run"></button><button type="button" class="btn" id="export-project" data-i18n="exportProject"></button></div>
+      </details>
+      <p id="error" role="alert"></p>
+    </section>
+    <section id="report-section" aria-labelledby="report-title" hidden>
+      <div class="toolbar"><h2 id="report-title" data-i18n="report"></h2><button class="btn" id="download-report" data-i18n="download" type="button"></button></div>
+      <div id="report" aria-live="polite"></div>
+      <div class="actions"><button class="btn" type="button" id="undo" data-i18n="undo" disabled></button></div>
+    </section>
+    <section id="catalogue-section"><h2 data-i18n="catalogue"></h2><p data-i18n="catalogueNote"></p><p id="measurement-info"></p><div id="rules-catalogue" class="rules-grid"></div></section>
+    <section id="audit-section" hidden><div class="toolbar"><h2 data-i18n="audit"></h2><button id="download-audit" class="btn" type="button" data-i18n="downloadAudit"></button></div><p data-i18n="auditNote"></p><p data-i18n="auditLimits"></p><p id="audit-error" role="alert"></p><ol id="audit-events"></ol></section>
+  </main>
+  <dialog id="preview-dialog" aria-labelledby="preview-title">
+    <h2 id="preview-title" data-i18n="preview"></h2>
+    <div id="preview-content"></div>
+    <div class="field"><label for="actor" data-i18n="actor"></label><input id="actor" type="text" maxlength="120" autocomplete="off"></div>
+    <div class="actions"><button class="btn primary" id="approve" type="button" data-i18n="approve"></button><button class="btn" id="decline" type="button" data-i18n="decline"></button></div>
+    <p id="preview-error" role="alert"></p>
+  </dialog>
+  <footer><p data-i18n="footer"></p></footer>
+</div>
+</body>
+</html>

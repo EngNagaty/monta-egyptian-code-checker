@@ -1,0 +1,582 @@
+[
+  {
+    "rule_id": "EG-01",
+    "name_ar": "الارتفاع الصافي",
+    "name_en": "Clear floor height",
+    "code": "اللائحة التنفيذية لقانون البناء 119/2008",
+    "article": "93",
+    "edition": "قرار 144/2009",
+    "decree": "144/2009",
+    "priority": "Must",
+    "status": "blocked",
+    "status_note_ar": "بانتظار اعتماد مهندس مرخّص",
+    "status_note_en": "Awaiting licensed engineer approval",
+    "severity": "major",
+    "parameters": {
+      "min_clear_height_m": 2.7,
+      "exception_height_m": 2.3,
+      "exception_uses": [
+        "entrance",
+        "corridor",
+        "bathroom",
+        "laundry",
+        "guard_room"
+      ],
+      "max_sloped_fraction": 0.25
+    },
+    "pass_logic": "room-height",
+    "fix_template": {
+      "ar": "راجع العنصر والقيمة المقترحة مع المهندس المسؤول قبل أي تغيير.",
+      "en": "Review the element and proposed value with the responsible engineer before changing it."
+    },
+    "approved_by": null,
+    "approved_at": null,
+    "version": "0.1.0",
+    "source_ref": "source-pack/mvp-egyptian-code-engine.md#EG-01"
+  },
+  {
+    "rule_id": "EG-02",
+    "name_ar": "مساحات وأبعاد الغرف",
+    "name_en": "Room areas and dimensions",
+    "code": "اللائحة التنفيذية لقانون البناء 119/2008",
+    "article": "94",
+    "edition": "قرار 144/2009",
+    "decree": "144/2009",
+    "priority": "Must",
+    "status": "blocked",
+    "status_note_ar": "بانتظار اعتماد مهندس مرخّص",
+    "status_note_en": "Awaiting licensed engineer approval",
+    "severity": "major",
+    "parameters": {
+      "living": {
+        "area_m2": 7.5,
+        "dimension_m": 2.5
+      },
+      "kitchen": {
+        "area_m2": 3,
+        "dimension_m": 1.5
+      },
+      "bathroom": {
+        "area_m2": 1.5,
+        "dimension_m": 1.2
+      },
+      "wc": {
+        "area_m2": 0.8,
+        "dimension_m": 0.8
+      },
+      "guard_room": {
+        "area_m2": 5,
+        "dimension_m": 2
+      }
+    },
+    "pass_logic": "room-size",
+    "fix_template": {
+      "ar": "راجع العنصر والقيمة المقترحة مع المهندس المسؤول قبل أي تغيير.",
+      "en": "Review the element and proposed value with the responsible engineer before changing it."
+    },
+    "approved_by": null,
+    "approved_at": null,
+    "version": "0.1.0",
+    "source_ref": "source-pack/mvp-egyptian-code-engine.md#EG-02"
+  },
+  {
+    "rule_id": "EG-03",
+    "name_ar": "الإضاءة والتهوية",
+    "name_en": "Natural light and ventilation",
+    "code": "اللائحة التنفيذية لقانون البناء 119/2008",
+    "article": "96",
+    "edition": "قرار 144/2009",
+    "decree": "144/2009",
+    "priority": "Must",
+    "status": "blocked",
+    "status_note_ar": "بانتظار اعتماد مهندس مرخّص",
+    "status_note_en": "Awaiting licensed engineer approval",
+    "severity": "major",
+    "parameters": {
+      "living_fraction": 0.08,
+      "service_fraction": 0.1,
+      "living_opening_m2": 0.5,
+      "service_opening_m2": 0.25,
+      "min_sill_m": 0.9,
+      "min_railing_m": 0.9
+    },
+    "pass_logic": "openings",
+    "fix_template": {
+      "ar": "راجع العنصر والقيمة المقترحة مع المهندس المسؤول قبل أي تغيير.",
+      "en": "Review the element and proposed value with the responsible engineer before changing it."
+    },
+    "approved_by": null,
+    "approved_at": null,
+    "version": "0.1.0",
+    "source_ref": "source-pack/mvp-egyptian-code-engine.md#EG-03"
+  },
+  {
+    "rule_id": "EG-04",
+    "name_ar": "هندسة السلالم",
+    "name_en": "Stair geometry",
+    "code": "اللائحة التنفيذية لقانون البناء 119/2008",
+    "article": "100",
+    "edition": "قرار 144/2009",
+    "decree": "144/2009",
+    "priority": "Must",
+    "status": "blocked",
+    "status_note_ar": "بانتظار اعتماد مهندس مرخّص",
+    "status_note_en": "Awaiting licensed engineer approval",
+    "severity": "critical",
+    "parameters": {
+      "min_tread_m": 0.27,
+      "max_riser_m": 0.17,
+      "unit_boundary": 4,
+      "min_width_m": 1.1,
+      "min_width_many_units_m": 1.3,
+      "max_steps": 14,
+      "landing_treads": 4,
+      "min_handrail_m": 0.9,
+      "min_headroom_m": 2.1
+    },
+    "pass_logic": "stairs",
+    "fix_template": {
+      "ar": "راجع العنصر والقيمة المقترحة مع المهندس المسؤول قبل أي تغيير.",
+      "en": "Review the element and proposed value with the responsible engineer before changing it."
+    },
+    "approved_by": null,
+    "approved_at": null,
+    "version": "0.1.0",
+    "source_ref": "source-pack/mvp-egyptian-code-engine.md#EG-04"
+  },
+  {
+    "rule_id": "EG-05",
+    "name_ar": "عرض الأبواب",
+    "name_en": "Door widths",
+    "code": "اللائحة التنفيذية لقانون البناء 119/2008",
+    "article": "97",
+    "edition": "قرار 144/2009",
+    "decree": "144/2009",
+    "priority": "Must",
+    "status": "blocked",
+    "status_note_ar": "بانتظار اعتماد مهندس مرخّص",
+    "status_note_en": "Awaiting licensed engineer approval",
+    "severity": "major",
+    "parameters": {
+      "living": 0.8,
+      "office": 0.8,
+      "kitchen": 0.7,
+      "bathroom": 0.7,
+      "wc": 0.7,
+      "shop": 1,
+      "garage": 2.8
+    },
+    "pass_logic": "doors",
+    "fix_template": {
+      "ar": "راجع العنصر والقيمة المقترحة مع المهندس المسؤول قبل أي تغيير.",
+      "en": "Review the element and proposed value with the responsible engineer before changing it."
+    },
+    "approved_by": null,
+    "approved_at": null,
+    "version": "0.1.0",
+    "source_ref": "source-pack/mvp-egyptian-code-engine.md#EG-05"
+  },
+  {
+    "rule_id": "EG-06",
+    "name_ar": "بوابة إعفاء الحريق",
+    "name_en": "Fire exemption gate",
+    "code": "اللائحة التنفيذية لقانون البناء 119/2008",
+    "article": "106",
+    "edition": "قرار 144/2009",
+    "decree": "144/2009",
+    "priority": "Must",
+    "status": "blocked",
+    "status_note_ar": "بانتظار اعتماد مهندس مرخّص",
+    "status_note_en": "Awaiting licensed engineer approval",
+    "severity": "critical",
+    "parameters": {
+      "max_top_floor_m": 16,
+      "max_floor_area_m2": 400,
+      "max_basement_depth_m": 3
+    },
+    "pass_logic": "exemption",
+    "fix_template": {
+      "ar": "راجع العنصر والقيمة المقترحة مع المهندس المسؤول قبل أي تغيير.",
+      "en": "Review the element and proposed value with the responsible engineer before changing it."
+    },
+    "approved_by": null,
+    "approved_at": null,
+    "version": "0.1.0",
+    "source_ref": "source-pack/mvp-egyptian-code-engine.md#EG-06"
+  },
+  {
+    "rule_id": "EG-07",
+    "name_ar": "أبعاد مسار الهروب",
+    "name_en": "Escape route dimensions",
+    "code": "ECP 305",
+    "article": "ECP 305 — الجزء الأول",
+    "edition": "ECP 305 — طبعة سابقة، لإعادة التحقق",
+    "decree": null,
+    "priority": "Must",
+    "status": "pending-2026-reverification",
+    "status_note_ar": "القيمة من عصر ECP 305 — لإعادة التحقق على نص 2026",
+    "status_note_en": "Value from ECP 305 era — pending re-verification against the 2026 text",
+    "severity": "critical",
+    "parameters": {
+      "access_min_m": 0.8,
+      "exit_min_m": 0.9,
+      "single_max_m": 1.2,
+      "double_leaf_min_m": 0.6,
+      "double_leaf_max_m": 1.2,
+      "min_route_width_m": 1.1,
+      "max_encroachment_m": 0.05,
+      "min_headroom_m": 2.1,
+      "min_projection_headroom_m": 2.05
+    },
+    "pass_logic": "escape-dimensions",
+    "fix_template": {
+      "ar": "راجع العنصر والقيمة المقترحة مع المهندس المسؤول قبل أي تغيير.",
+      "en": "Review the element and proposed value with the responsible engineer before changing it."
+    },
+    "approved_by": null,
+    "approved_at": null,
+    "version": "0.1.0",
+    "source_ref": "source-pack/mvp-egyptian-code-engine.md#EG-07"
+  },
+  {
+    "rule_id": "EG-08",
+    "name_ar": "عدد المخارج واتجاه الأبواب",
+    "name_en": "Exits and door swing",
+    "code": "ECP 305",
+    "article": "ECP 305 — ملخصات",
+    "edition": "ECP 305 — طبعة سابقة، لإعادة التحقق",
+    "decree": null,
+    "priority": "Must",
+    "status": "pending-2026-reverification",
+    "status_note_ar": "القيمة من عصر ECP 305 — لإعادة التحقق على نص 2026",
+    "status_note_en": "Value from ECP 305 era — pending re-verification against the 2026 text",
+    "severity": "critical",
+    "parameters": {
+      "min_exits": 2,
+      "residential_exception_m": 15,
+      "occupancy_exception": 60
+    },
+    "pass_logic": "exits",
+    "fix_template": {
+      "ar": "راجع العنصر والقيمة المقترحة مع المهندس المسؤول قبل أي تغيير.",
+      "en": "Review the element and proposed value with the responsible engineer before changing it."
+    },
+    "approved_by": null,
+    "approved_at": null,
+    "version": "0.1.0",
+    "source_ref": "source-pack/mvp-egyptian-code-engine.md#EG-08"
+  },
+  {
+    "rule_id": "EG-09",
+    "name_ar": "الارتحال داخل الوحدة",
+    "name_en": "Travel within a unit",
+    "code": "ECP 305",
+    "article": "ECP 305 — ملخصات",
+    "edition": "ECP 305 — طبعة سابقة، لإعادة التحقق",
+    "decree": null,
+    "priority": "Must",
+    "status": "pending-2026-reverification",
+    "status_note_ar": "القيمة من عصر ECP 305 — لإعادة التحقق على نص 2026",
+    "status_note_en": "Value from ECP 305 era — pending re-verification against the 2026 text",
+    "severity": "critical",
+    "parameters": {
+      "residential_max_m": 15,
+      "other_max_m": 9
+    },
+    "pass_logic": "unit-travel",
+    "fix_template": {
+      "ar": "راجع العنصر والقيمة المقترحة مع المهندس المسؤول قبل أي تغيير.",
+      "en": "Review the element and proposed value with the responsible engineer before changing it."
+    },
+    "approved_by": null,
+    "approved_at": null,
+    "version": "0.1.0",
+    "source_ref": "source-pack/mvp-egyptian-code-engine.md#EG-09"
+  },
+  {
+    "rule_id": "EG-10",
+    "name_ar": "تهوية بئر السلم",
+    "name_en": "Stairwell ventilation",
+    "code": "ECP 305",
+    "article": "ECP 305 — الجزء الأول",
+    "edition": "ECP 305 — طبعة سابقة، لإعادة التحقق",
+    "decree": null,
+    "priority": "Must",
+    "status": "pending-2026-reverification",
+    "status_note_ar": "القيمة من عصر ECP 305 — لإعادة التحقق على نص 2026",
+    "status_note_en": "Value from ECP 305 era — pending re-verification against the 2026 text",
+    "severity": "major",
+    "parameters": {
+      "openings_fraction": 0.1,
+      "smoke_trap_fraction": 0.3,
+      "courtyard_height_fraction": 0.25
+    },
+    "pass_logic": "stair-ventilation",
+    "fix_template": {
+      "ar": "راجع العنصر والقيمة المقترحة مع المهندس المسؤول قبل أي تغيير.",
+      "en": "Review the element and proposed value with the responsible engineer before changing it."
+    },
+    "approved_by": null,
+    "approved_at": null,
+    "version": "0.1.0",
+    "source_ref": "source-pack/mvp-egyptian-code-engine.md#EG-10"
+  },
+  {
+    "rule_id": "EG-11",
+    "name_ar": "البروزات",
+    "name_en": "Projections",
+    "code": "اللائحة التنفيذية لقانون البناء 119/2008",
+    "article": "103",
+    "edition": "قرار 144/2009",
+    "decree": "144/2009",
+    "priority": "Must",
+    "status": "blocked",
+    "status_note_ar": "بانتظار اعتماد مهندس مرخّص",
+    "status_note_en": "Awaiting licensed engineer approval",
+    "severity": "major",
+    "parameters": {
+      "cornice_min_height_m": 2.5,
+      "cornice_street_min_m": 8,
+      "cornice_street_boundary_m": 10,
+      "cornice_narrow_max_m": 0.1,
+      "cornice_wide_max_m": 0.2,
+      "min_balcony_height_m": 4,
+      "balcony_street_fraction": 0.1,
+      "tower_street_fraction": 0.05,
+      "max_projection_m": 1.25,
+      "min_neighbor_m": 1.5,
+      "min_street_m": 6,
+      "min_railing_m": 0.9,
+      "base_floors": 5,
+      "extra_floor_railing_m": 0.05,
+      "max_railing_m": 1.2
+    },
+    "pass_logic": "projections",
+    "fix_template": {
+      "ar": "راجع العنصر والقيمة المقترحة مع المهندس المسؤول قبل أي تغيير.",
+      "en": "Review the element and proposed value with the responsible engineer before changing it."
+    },
+    "approved_by": null,
+    "approved_at": null,
+    "version": "0.1.0",
+    "source_ref": "source-pack/mvp-egyptian-code-engine.md#EG-11"
+  },
+  {
+    "rule_id": "EG-12",
+    "name_ar": "خدمات السطح",
+    "name_en": "Roof service rooms",
+    "code": "اللائحة التنفيذية لقانون البناء 119/2008",
+    "article": "104",
+    "edition": "قرار 144/2009",
+    "decree": "144/2009",
+    "priority": "Must",
+    "status": "blocked",
+    "status_note_ar": "بانتظار اعتماد مهندس مرخّص",
+    "status_note_en": "Awaiting licensed engineer approval",
+    "severity": "major",
+    "parameters": {
+      "max_fraction": 0.25
+    },
+    "pass_logic": "roof-services",
+    "fix_template": {
+      "ar": "راجع العنصر والقيمة المقترحة مع المهندس المسؤول قبل أي تغيير.",
+      "en": "Review the element and proposed value with the responsible engineer before changing it."
+    },
+    "approved_by": null,
+    "approved_at": null,
+    "version": "0.1.0",
+    "source_ref": "source-pack/mvp-egyptian-code-engine.md#EG-12"
+  },
+  {
+    "rule_id": "EG-13",
+    "name_ar": "الإتاحة",
+    "name_en": "Accessibility",
+    "code": "اللائحة التنفيذية لقانون البناء 119/2008",
+    "article": "142",
+    "edition": "قرار 144/2009",
+    "decree": "144/2009",
+    "priority": "Should",
+    "status": "blocked",
+    "status_note_ar": "غير متاح في v0.1 — هيكل فقط",
+    "status_note_en": "Unavailable in v0.1 — structure only",
+    "severity": "major",
+    "parameters": {},
+    "pass_logic": "unavailable",
+    "fix_template": {
+      "ar": "راجع العنصر والقيمة المقترحة مع المهندس المسؤول قبل أي تغيير.",
+      "en": "Review the element and proposed value with the responsible engineer before changing it."
+    },
+    "approved_by": null,
+    "approved_at": null,
+    "version": "0.1.0",
+    "source_ref": "source-pack/mvp-egyptian-code-engine.md#EG-13"
+  },
+  {
+    "rule_id": "EG-14",
+    "name_ar": "مواقف السيارات",
+    "name_en": "Parking",
+    "code": "اللائحة التنفيذية لقانون البناء 119/2008",
+    "article": "108، 130–132",
+    "edition": "قرار 144/2009",
+    "decree": "144/2009",
+    "priority": "Should",
+    "status": "blocked",
+    "status_note_ar": "غير متاح في v0.1 — هيكل فقط",
+    "status_note_en": "Unavailable in v0.1 — structure only",
+    "severity": "major",
+    "parameters": {},
+    "pass_logic": "unavailable",
+    "fix_template": {
+      "ar": "راجع العنصر والقيمة المقترحة مع المهندس المسؤول قبل أي تغيير.",
+      "en": "Review the element and proposed value with the responsible engineer before changing it."
+    },
+    "approved_by": null,
+    "approved_at": null,
+    "version": "0.1.0",
+    "source_ref": "source-pack/mvp-egyptian-code-engine.md#EG-14"
+  },
+  {
+    "rule_id": "EG-15",
+    "name_ar": "الأفنية",
+    "name_en": "Courtyards",
+    "code": "اللائحة التنفيذية لقانون البناء 119/2008",
+    "article": "98",
+    "edition": "قرار 144/2009",
+    "decree": "144/2009",
+    "priority": "Should",
+    "status": "blocked",
+    "status_note_ar": "غير متاح في v0.1 — هيكل فقط",
+    "status_note_en": "Unavailable in v0.1 — structure only",
+    "severity": "major",
+    "parameters": {},
+    "pass_logic": "unavailable",
+    "fix_template": {
+      "ar": "راجع العنصر والقيمة المقترحة مع المهندس المسؤول قبل أي تغيير.",
+      "en": "Review the element and proposed value with the responsible engineer before changing it."
+    },
+    "approved_by": null,
+    "approved_at": null,
+    "version": "0.1.0",
+    "source_ref": "source-pack/mvp-egyptian-code-engine.md#EG-15"
+  },
+  {
+    "rule_id": "EG-16",
+    "name_ar": "منور الجيب",
+    "name_en": "Recessed light well",
+    "code": "اللائحة التنفيذية لقانون البناء 119/2008",
+    "article": "99",
+    "edition": "قرار 144/2009",
+    "decree": "144/2009",
+    "priority": "Should",
+    "status": "blocked",
+    "status_note_ar": "غير متاح في v0.1 — هيكل فقط",
+    "status_note_en": "Unavailable in v0.1 — structure only",
+    "severity": "minor",
+    "parameters": {},
+    "pass_logic": "unavailable",
+    "fix_template": {
+      "ar": "راجع العنصر والقيمة المقترحة مع المهندس المسؤول قبل أي تغيير.",
+      "en": "Review the element and proposed value with the responsible engineer before changing it."
+    },
+    "approved_by": null,
+    "approved_at": null,
+    "version": "0.1.0",
+    "source_ref": "source-pack/mvp-egyptian-code-engine.md#EG-16"
+  },
+  {
+    "rule_id": "EG-17",
+    "name_ar": "التخطيط المؤقت",
+    "name_en": "Temporary planning",
+    "code": "اللائحة التنفيذية لقانون البناء 119/2008",
+    "article": "قانون 119 مادة 15؛ اللائحة مادة 19",
+    "edition": "قرار 144/2009",
+    "decree": "144/2009",
+    "priority": "Should",
+    "status": "blocked",
+    "status_note_ar": "غير متاح في v0.1 — هيكل فقط",
+    "status_note_en": "Unavailable in v0.1 — structure only",
+    "severity": "critical",
+    "parameters": {},
+    "pass_logic": "unavailable",
+    "fix_template": {
+      "ar": "راجع العنصر والقيمة المقترحة مع المهندس المسؤول قبل أي تغيير.",
+      "en": "Review the element and proposed value with the responsible engineer before changing it."
+    },
+    "approved_by": null,
+    "approved_at": null,
+    "version": "0.1.0",
+    "source_ref": "source-pack/mvp-egyptian-code-engine.md#EG-17"
+  },
+  {
+    "rule_id": "EG-18",
+    "name_ar": "فصل المخارج",
+    "name_en": "Exit separation",
+    "code": "ECP 305",
+    "article": "ECP 305",
+    "edition": "ECP 305 — طبعة سابقة، لإعادة التحقق",
+    "decree": null,
+    "priority": "Could",
+    "status": "blocked",
+    "status_note_ar": "غير متاح في v0.1 — هيكل فقط",
+    "status_note_en": "Unavailable in v0.1 — structure only",
+    "severity": "critical",
+    "parameters": {},
+    "pass_logic": "measurement-only",
+    "fix_template": {
+      "ar": "راجع العنصر والقيمة المقترحة مع المهندس المسؤول قبل أي تغيير.",
+      "en": "Review the element and proposed value with the responsible engineer before changing it."
+    },
+    "approved_by": null,
+    "approved_at": null,
+    "version": "0.1.0",
+    "source_ref": "source-pack/mvp-egyptian-code-engine.md#EG-18"
+  },
+  {
+    "rule_id": "EG-19",
+    "name_ar": "مسافة الارتحال الكاملة",
+    "name_en": "Full travel distance",
+    "code": "ECP 305",
+    "article": "ECP 305",
+    "edition": "ECP 305 — طبعة سابقة، لإعادة التحقق",
+    "decree": null,
+    "priority": "Could",
+    "status": "blocked",
+    "status_note_ar": "غير متاح في v0.1 — هيكل فقط",
+    "status_note_en": "Unavailable in v0.1 — structure only",
+    "severity": "critical",
+    "parameters": {},
+    "pass_logic": "measurement-only",
+    "fix_template": {
+      "ar": "راجع العنصر والقيمة المقترحة مع المهندس المسؤول قبل أي تغيير.",
+      "en": "Review the element and proposed value with the responsible engineer before changing it."
+    },
+    "approved_by": null,
+    "approved_at": null,
+    "version": "0.1.0",
+    "source_ref": "source-pack/mvp-egyptian-code-engine.md#EG-19"
+  },
+  {
+    "rule_id": "EG-20",
+    "name_ar": "اكتمال بيانات مقاومة الحريق",
+    "name_en": "Fire rating data completeness",
+    "code": "ECP 305",
+    "article": "ECP 305",
+    "edition": "ECP 305 — طبعة سابقة، لإعادة التحقق",
+    "decree": null,
+    "priority": "Could",
+    "status": "blocked",
+    "status_note_ar": "غير متاح في v0.1 — هيكل فقط",
+    "status_note_en": "Unavailable in v0.1 — structure only",
+    "severity": "major",
+    "parameters": {},
+    "pass_logic": "data-completeness-only",
+    "fix_template": {
+      "ar": "راجع العنصر والقيمة المقترحة مع المهندس المسؤول قبل أي تغيير.",
+      "en": "Review the element and proposed value with the responsible engineer before changing it."
+    },
+    "approved_by": null,
+    "approved_at": null,
+    "version": "0.1.0",
+    "source_ref": "source-pack/mvp-egyptian-code-engine.md#EG-20"
+  }
+]

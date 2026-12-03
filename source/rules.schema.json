@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Egyptian code authoring repository (approval readiness checked separately)",
+  "type": "array", "minItems": 20, "maxItems": 20,
+  "items": {
+    "type": "object",
+    "required": ["rule_id","name_ar","name_en","code","article","edition","decree","priority","status","severity","parameters","pass_logic","fix_template","approved_by","approved_at","version","source_ref","status_note_ar","status_note_en"],
+    "additionalProperties": false,
+    "properties": {
+      "rule_id": {"type":"string","pattern":"^EG-(0[1-9]|1[0-9]|20)$"},
+      "name_ar":{"type":"string","minLength":1},"name_en":{"type":"string","minLength":1},
+      "code":{"type":"string","minLength":1},"article":{"type":"string","minLength":1},
+      "edition":{"type":"string","minLength":1},"decree":{"type":["string","null"]},
+      "priority":{"enum":["Must","Should","Could"]},
+      "status":{"enum":["approved","pending-2026-reverification","blocked"]},
+      "severity":{"enum":["critical","major","minor"]},
+      "parameters":{"type":"object"},"pass_logic":{"type":"string","minLength":1},
+      "fix_template":{"type":"object","required":["ar","en"],"properties":{"ar":{"type":"string","minLength":1},"en":{"type":"string","minLength":1}},"additionalProperties":false},
+      "approved_by":{"type":["string","null"]},
+      "approved_at":{"type":["string","null"]},
+      "version":{"type":"string","pattern":"^[0-9]+\\.[0-9]+\\.[0-9]+$"},
+      "source_ref":{"type":"string","minLength":1},
+      "status_note_ar":{"type":"string","minLength":1},"status_note_en":{"type":"string","minLength":1}
+    }
+  }
+}

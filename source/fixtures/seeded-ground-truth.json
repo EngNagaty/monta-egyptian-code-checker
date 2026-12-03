@@ -1,0 +1,27 @@
+{
+  "status": "synthetic-programming-expectations-not-engineer-approved",
+  "engineer_review": null,
+  "expected": [
+    {"id":"EG-01|height-a|height","severity":"major"},
+    {"id":"EG-01|height-b|height","severity":"major"},
+    {"id":"EG-02|size-living|size","severity":"major"},
+    {"id":"EG-02|size-kitchen|size","severity":"major"},
+    {"id":"EG-02|size-bathroom|size","severity":"major"},
+    {"id":"EG-03|opening-living|openings","severity":"major"},
+    {"id":"EG-03|opening-bathroom|openings","severity":"major"},
+    {"id":"EG-04|steps|consecutive_steps","severity":"major"},
+    {"id":"EG-04|handrail|handrail_m","severity":"major"},
+    {"id":"EG-05|door-a|width","severity":"major"},
+    {"id":"EG-05|door-b|width","severity":"major"},
+    {"id":"EG-05|door-kitchen|width","severity":"major"},
+    {"id":"EG-07|escape-door|route-dimensions","severity":"critical"},
+    {"id":"EG-07|escape-corridor|route-dimensions","severity":"critical"},
+    {"id":"EG-08|exit-floor|exit-count","severity":"critical"},
+    {"id":"EG-09|unit-path|unit-travel","severity":"critical"},
+    {"id":"EG-10|vent|ventilation","severity":"major"},
+    {"id":"EG-11|projection|projection","severity":"major"},
+    {"id":"EG-12|roof|area","severity":"major"}
+  ],
+  "independent_gate_assertions": ["exempt-all-three-conditions", "not-exempt-any-failed-condition", "unknown-on-missing-data"],
+  "independent_critical_stair_assertions": ["width-below-minimum", "headroom-below-minimum"]
+}
