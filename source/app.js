@@ -123,6 +123,26 @@
  copy.en.could='Outside scope';
  copy.ar.structureOnly='تُعرض هذه القاعدة للرجوع إليها من غير حدود أو نتائج فحص.';
  copy.en.structureOnly='This rule is shown for reference without thresholds or findings.';
+ Object.assign(copy.ar,{
+   intro:'راجع قياسات مشروع سكني مقابل الكود المصري.',privacy:'القياسات بتفضل في متصفحك.',
+   navigation:'أقسام الفحص',report:'تقرير الفحص',samples:'مشاريع توضيحية',close:'إغلاق',
+   emptyTitle:'النتيجة هتظهر هنا',emptyGuide:'ابدأ بإدخال ارتفاع أعلى دور في مساعد الفحص، أو جرّب مشروعًا توضيحيًا.',
+   reportReady:'تقرير الفحص جاهز.',reportDownload:'بدأ تنزيل تقرير الفحص.',auditDownload:'بدأ تنزيل سجل التدقيق.',
+   undoDone:'تم التراجع عن آخر تغيير.',previewChanged:'تم حفظ التعديل في بيانات المحاكاة.',projectDownload:'بدأ تنزيل بيانات المشروع.',
+   reviewSaved:'تم تسجيل الموافقة للمراجعة الهندسية.',declineSaved:'تم تسجيل الرفض.',fileReady:'الملف جاهز للفحص.',
+   importNote:'اختر ملف قياسات JSON من جهازك. يلزم اعتماد القواعد لفتح فحص المشروعات المستوردة.',
+   invalid:'اختر ملف JSON صالح أو صحّح النص، وتأكد إن حجمه 1 ميجابايت أو أقل.'
+ });
+ Object.assign(copy.en,{
+   intro:'Review residential design measurements against the Egyptian building code.',privacy:'Your measurements stay in your browser.',
+   navigation:'Review sections',report:'Check report',samples:'Sample projects',close:'Close',
+   emptyTitle:'Your findings will appear here',emptyGuide:'Enter the top floor height in the check assistant, or try a sample project.',
+   reportReady:'Your check report is ready.',reportDownload:'Report download started.',auditDownload:'Audit download started.',
+   undoDone:'Last change undone.',previewChanged:'Change applied to the simulation data.',projectDownload:'Project data download started.',
+   reviewSaved:'Approval recorded for engineering review.',declineSaved:'Decline recorded.',fileReady:'The file is ready to check.',
+   importNote:'Choose a JSON measurements file from your device. Rule approval is required to check imported projects.',
+   invalid:'Choose a valid JSON file or correct the text. Use a file no larger than 1 MB.'
+ });
  const t=key=>copy[lang][key]??EgyptReport.messages[lang][key]??key;
  const valueText=value=>typeof value==='number'?String(Number(value.toFixed(6))):typeof value==='boolean'?(lang==='ar'?(value?'نعم':'لا'):(value?'Yes':'No')):String(value??'—');
  function download(name,text,type='text/plain;charset=utf-8'){
@@ -131,23 +151,31 @@
    setTimeout(()=>{anchor.remove();URL.revokeObjectURL(url);},500);
  }
  function renderReport(){
+   $('report-empty').hidden=!!lastReport;
+   $('report').hidden=!lastReport;
+   $('download-report').hidden=!lastReport;
+   $('jump-samples').hidden=!lastReport;
+   $('export-project').disabled=!current;
+   $('undo').hidden=!session?.canUndo();
    if(!lastReport)return;
-   $('report-section').hidden=false;
-   $('report').className='show';
-   $('severity-filters').hidden=!!lastReport.blocked;
+   $('severity-filters').hidden=!!lastReport.blocked||lastReport.violations.length===0;
    if(lastReport.blocked){
      $('undo').disabled=true;
-     $('report').innerHTML='<div class="disclaimer">'+escape(t(lastReport.reason==='engineer-approval-required'?'blocked':'missingInput'))+'</div><p>'+escape(t('planning'))+'</p>';
+     $('report-summary').innerHTML='<div class="disclaimer">'+escape(t(lastReport.reason==='engineer-approval-required'?'blocked':'missingInput'))+'</div><p>'+escape(t('planning'))+'</p>';
+     $('report-findings').replaceChildren();
      return;
    }
    const report=lastReport,gate=report.gate;
-   let html='<p class="notice">'+escape(t('draft'))+'</p><div class="rep-summary">'+
-     [['total',report.counts.total],['critical',report.counts.critical],['major',report.counts.major],['reviewCount',report.reviews.length]].map(([label,count])=>'<div class="stat"><b>'+count+'</b><span>'+escape(t(label))+'</span></div>').join('')+'</div>';
-   html+='<div class="gate-box" id="gate"><h3>EG-06 · '+escape(gate['message_'+lang])+'</h3><div class="gate-measures">'+
+   const gateState=gate.exempt===true?'exempt':gate.exempt===false?'required':'unknown';
+   let overview='<p class="project-name">'+escape(report['project_name_'+lang])+'</p><div class="rep-summary">'+
+     [['total',report.counts.total],['critical',report.counts.critical],['major',report.counts.major],['reviewCount',report.reviews.length]].map(([label,count])=>'<div class="stat" data-stat="'+label+'"><b>'+count+'</b><span>'+escape(t(label))+'</span></div>').join('')+'</div>';
+   overview+='<div class="gate-box" id="gate" data-gate="'+gateState+'"><h3><bdi dir="ltr">EG-06</bdi> · '+escape(gate['message_'+lang])+'</h3><div class="gate-measures">'+
      [[t('gateHeight'),gate.measured.top_floor_m,'m'],[t('gateArea'),gate.measured.largest_floor_m2,'m²'],[t('gateBasement'),gate.measured.has_basement===false?t('noBasement'):gate.measured.basement_depth_m,'m']].map(([label,value,unit])=>'<p><strong>'+escape(label)+'</strong><br><span class="mono">'+escape(valueText(value))+' '+escape(typeof value==='string'?'':unit)+'</span></p>').join('')+'</div><strong>'+escape(gate['warning_'+lang])+'</strong></div>';
-   if(!report.fire_executed)html+='<p class="notice" id="fire-skip">'+escape(t('fireNotRun'))+' — '+escape(t(gate.exempt===true?'exempt':'unknownGate'))+'</p>';
-   html+='<p class="plan-box">'+escape(t('planning'))+'</p>';
-   if(report.guided)html+='<p class="notice">'+escape(t('guidedScope'))+'</p>';
+   if(!report.fire_executed)overview+='<p class="caption" id="fire-skip">'+escape(t('fireNotRun'))+' — '+escape(t(gate.exempt===true?'exempt':'unknownGate'))+'</p>';
+   overview+='<p class="caption">'+escape(t('draft'))+'</p>';
+   if(report.guided)overview+='<p class="caption">'+escape(t('guidedScope'))+'</p>';
+   $('report-summary').innerHTML=overview;
+   let html='';
    if(!report.violations.length)html+='<p>'+escape(t('noFindings'))+'</p>';
    const decisions = new Map(session.events().filter(event=>event.decision).map(event=>[event.violation_id,event.type]));
    for(const v of report.violations){
@@ -159,7 +187,7 @@
        :explanation[lang==='ar'?2:3];
      html+='<article class="result fail violation" data-level="'+v.severity+'" data-violation-id="'+escape(v.violation_id)+'"><div class="r-head"><span class="r-id">'+v.rule_id+'</span><h3>'+escape(rule['name_'+lang])+'</h3>'+severityBadge(v.severity)+'</div>';
      html+='<p class="element-name">'+escape(v['element_description'+(lang==='en'?'_en':'')])+'</p>';
-     html+='<p class="status-note">'+escape(ruleStatus(rule))+'</p><dl class="evidence">'+v.evidence.map(e=>'<div><dt>'+escape(fieldLabel(e.field))+'</dt><dd>'+escape(t('measured'))+': <b>'+escape(measurementText(e.measured,e))+'</b> · '+escape(t('required'))+': <b>'+escape(measurementText(e.required,e))+'</b></dd></div>').join('')+'</dl>';
+     html+='<p class="status-note">'+escape(ruleStatus(rule))+'</p><dl class="evidence">'+v.evidence.map(e=>'<div><dt>'+escape(fieldLabel(e.field))+'</dt><dd><span>'+escape(t('measured'))+'<bdi class="value">'+escape(measurementText(e.measured,e))+'</bdi></span><span>'+escape(t('required'))+'<bdi class="value">'+escape(measurementText(e.required,e))+'</bdi></span></dd></div>').join('')+'</dl>';
      html+='<p><b>'+escape(t('citation'))+':</b> '+escape(v['code_citation'+(lang==='en'?'_en':'')])+'</p>';
      html+='<p><b>'+escape(t('why'))+'</b> '+escape(explanation[lang==='ar'?0:1])+'</p><p><b>'+escape(t('fix'))+':</b> '+escape(fix)+'</p>';
      if(decision)html+='<p class="decision-state">'+escape(t('decisionRecorded')+' · '+t(decision))+'</p>';
@@ -167,8 +195,8 @@
      html+='</article>';
    }
    if(report.reviews.length)html+='<div class="notice"><h3>'+escape(t('reviewCount'))+'</h3>'+report.reviews.map(r=>'<p>'+escape(r.rule_id)+' · '+escape(r.element_unique_id||'—')+' · '+escape(t('reviewNote'))+'</p>').join('')+'</div>';
-   html+='<p id="filter-empty" hidden>'+escape(t('filterEmpty'))+'</p><div class="disclaimer">'+escape(t('disclaimer'))+'</div>';
-   $('report').innerHTML=html;
+   html+='<p id="filter-empty" hidden>'+escape(t('filterEmpty'))+'</p><p class="caption">'+escape(t('planning'))+'</p><p class="caption">'+escape(t('disclaimer'))+'</p>';
+   $('report-findings').innerHTML=html;
    $('report').querySelectorAll('[data-fix]').forEach(button=>button.addEventListener('click',()=>openPreview(button.dataset.fix)));
    $('undo').disabled=!auditReady||!session?.canUndo();
    applySeverityFilter();
@@ -290,16 +318,24 @@
  function translate(){
    document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';document.title=t('title');
    document.querySelectorAll('[data-i18n]').forEach(el=>{el.textContent=t(el.dataset.i18n);});
-   $('language').textContent=lang==='ar'?'English':'العربية';renderReport();renderPreview();renderAudit();renderCatalogue();
+   document.querySelectorAll('[data-i18n-label]').forEach(el=>el.setAttribute('aria-label',t(el.dataset.i18nLabel)));
+   $('language').textContent=lang==='ar'?'English':'العربية';
+   $('language').lang=lang==='ar'?'en':'ar';
+   renderReport();renderPreview();renderAudit();renderCatalogue();
    assistant?.translate(lang);
    if($('error').dataset.message)$('error').textContent=t($('error').dataset.message);
    if($('preview-error').dataset.message)$('preview-error').textContent=t($('preview-error').dataset.message);
    if($('audit-error').dataset.message)$('audit-error').textContent=t($('audit-error').dataset.message);
+   for(const id of ['report-feedback','audit-feedback','import-feedback']){
+     if($(id).dataset.message)showError($(id).dataset.message,id);
+   }
  }
  function showError(key,target='error'){const element=$(target);element.dataset.message=key;element.textContent=key?t(key):'';}
  function run(){
    severityFilter='all';
    session=EgyptWorkflow.createSession(current,engine,{illustrative:isSample,onEvent:recordEvent});lastReport=session.report();lastReport.guided=current.guided===true;renderReport();renderCatalogue();
+   showError(lastReport.blocked?'':'reportReady','report-feedback');
+   $('report-section').focus({preventScroll:true});
    $('report-section').scrollIntoView({behavior:'auto',block:'start'});
  }
  function preset(key, selectedButtonId = 'preset-' + key){current=clone(EGYPT_SAMPLES[key]);isSample=true;$('project-json').value=JSON.stringify(current,null,2);showError('');
@@ -318,6 +354,9 @@
    applySeverityFilter();
  }));
  $('rule-search').addEventListener('input',applyCatalogueSearch);
+ $('open-catalogue').addEventListener('click',()=>$('catalogue-section').showModal());
+ $('open-audit').addEventListener('click',()=>$('audit-section').showModal());
+ document.querySelectorAll('[data-close]').forEach(button=>button.addEventListener('click',()=>$(button.dataset.close).close()));
  $('language').addEventListener('click',()=>{lang=lang==='ar'?'en':'ar';translate();});
  $('run-import').addEventListener('click',()=>{
    try{current=parseProject($('project-json').value);isSample=false;showError('');run();}
@@ -325,31 +364,48 @@
  });
  $('import-file').addEventListener('change',async event=>{
    const file=event.target.files[0];if(!file)return;
-   try{if(file.size>1024*1024)throw Error('size');const text=await file.text();parseProject(text);$('project-json').value=text;showError('');}
-   catch{showError('invalid');}
+   try{if(file.size>1024*1024)throw Error('size');const text=await file.text();parseProject(text);$('project-json').value=text;showError('');showError('fileReady','import-feedback');}
+   catch{showError('','import-feedback');showError('invalid');}
  });
- $('export-project').addEventListener('click',()=>{if(current)download('project.json',JSON.stringify(current,null,2),'application/json');});
- $('download-report').addEventListener('click',()=>{if(lastReport)download('egyptian-code-report-'+lang+'.md',EgyptReport.markdown(lastReport,lang));});
+ $('export-project').addEventListener('click',()=>{
+   if(current){download('project.json',JSON.stringify(current,null,2),'application/json');showError('projectDownload','import-feedback');}
+ });
+ $('download-report').addEventListener('click',()=>{
+   if(lastReport){download('egyptian-code-report-'+lang+'.md',EgyptReport.markdown(lastReport,lang));showError('reportDownload','report-feedback');}
+ });
  $('approve').addEventListener('click',()=>{
-   if(!$('actor').value.trim()){showError('actorRequired','preview-error');return;}
-   try{lastReport=session.approve(pendingProposal.token,$('actor').value.trim());current=session.snapshot();lastReport.guided=current.guided===true;$('project-json').value=JSON.stringify(current,null,2);$('preview-dialog').close();pendingProposal=null;renderReport();}
+   if(!$('actor').value.trim()){showError('actorRequired','preview-error');$('actor').focus();return;}
+   try{
+     const reviewOnly=pendingProposal.reviewOnly;
+     lastReport=session.approve(pendingProposal.token,$('actor').value.trim());
+     current=session.snapshot();
+     lastReport.guided=current.guided===true;
+     $('project-json').value=JSON.stringify(current,null,2);
+     $('preview-dialog').close();
+     pendingProposal=null;
+     renderReport();
+     showError(reviewOnly?'reviewSaved':'previewChanged','report-feedback');
+     $('report-section').focus();
+   }
    catch{showError('missingInput','preview-error');}
  });
  $('decline').addEventListener('click',()=>{
-   if(!$('actor').value.trim()){showError('actorRequired','preview-error');return;}
-   session.decline(pendingProposal.token,$('actor').value.trim());pendingProposal=null;$('preview-dialog').close();renderReport();
+   if(!$('actor').value.trim()){showError('actorRequired','preview-error');$('actor').focus();return;}
+   session.decline(pendingProposal.token,$('actor').value.trim());pendingProposal=null;$('preview-dialog').close();renderReport();showError('declineSaved','report-feedback');$('report-section').focus({preventScroll:true});
  });
  $('preview-dialog').addEventListener('close',()=>{pendingProposal=null;});
  $('preview-close').addEventListener('click',()=>$('preview-dialog').close());
  $('undo').addEventListener('click',()=>{
    if(!$('actor').value.trim()){showError('actorRequired');return;}
-   session.undoLast($('actor').value.trim());current=session.snapshot();lastReport=session.report();lastReport.guided=current.guided===true;$('project-json').value=JSON.stringify(current,null,2);renderReport();
+   session.undoLast($('actor').value.trim());current=session.snapshot();lastReport=session.report();lastReport.guided=current.guided===true;$('project-json').value=JSON.stringify(current,null,2);renderReport();showError('undoDone','report-feedback');
  });
  $('clear-audit').addEventListener('click',()=>{
    session?.clearHistory();
    try{localStorage.removeItem('egyptian-code-audit-v1');}catch{}
    initializeAudit('auditCleared');
+   showError('','audit-feedback');
  });
+ $('download-audit').addEventListener('click',()=>{if(auditUrl)showError('auditDownload','audit-feedback');});
  assistant=EgyptAssistant.mount(engine,project=>{
    current=project;isSample=true;
    $('project-json').value=JSON.stringify(current,null,2);
@@ -360,7 +416,8 @@
    if($('preview-dialog').open)$('preview-dialog').close();
    session=null;current=null;lastReport=null;
    $('project-json').value='';
-   $('report-section').hidden=true;
+   showError('','report-feedback');
+   showError('','audit-feedback');
    document.querySelectorAll('#samples button').forEach(button=>button.setAttribute('aria-pressed','false'));
    showError('');
    initializeAudit();

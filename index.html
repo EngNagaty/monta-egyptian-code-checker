@@ -3,275 +3,326 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-wu93cKhRBrKv2mAGVvvgcPph0RxzMs48+KG15hAHHbI=' 'sha256-qYvPdKgio3+OW6aAQv85Z/42YJXEk9nw62fHH/asYU8=' 'sha256-BwcuENMUNMIE55lQM8xOkQVZX5d1DxD+7Sntfkg8lzo=' 'sha256-TeYjYbh9yRSo31vNsdgENXieKQjwnL2jXkb8e7oNd28=' 'sha256-KFNhOuTG0fOvyI/9GgrVWQLxJbUijbz4E96vUyVQSbk=' 'sha256-0SyyAbgzu2pRi1simCulKCLC4pemkpr3orUgB91yoio=' 'sha256-fRcbNt/c20hkAEtEyEdhLDUyE2lPIFc678hZftgOpeE=' 'sha256-vrhkM6SsbFUotz98G8it97W1iuDz2QDWHr2vCrdsbB0='; style-src 'sha256-kKdpHQ7VIFqIQe+Dt8BF9534caPQsH/H25BO0NA7hgE='; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-wu93cKhRBrKv2mAGVvvgcPph0RxzMs48+KG15hAHHbI=' 'sha256-qYvPdKgio3+OW6aAQv85Z/42YJXEk9nw62fHH/asYU8=' 'sha256-BwcuENMUNMIE55lQM8xOkQVZX5d1DxD+7Sntfkg8lzo=' 'sha256-TeYjYbh9yRSo31vNsdgENXieKQjwnL2jXkb8e7oNd28=' 'sha256-KFNhOuTG0fOvyI/9GgrVWQLxJbUijbz4E96vUyVQSbk=' 'sha256-0SyyAbgzu2pRi1simCulKCLC4pemkpr3orUgB91yoio=' 'sha256-+k0DDMzHqpkSch3GURSbULmqhKqsaHzQoN0t/1fqLnw=' 'sha256-HrQN1ytksAfLCq3PUirPp4C6HXqY4rpy8F0S8nXkwgQ='; style-src 'sha256-RJuCHLsTCUuROPtgMfaKaIvlIcacgvdjJTUmRQZ4t2g='; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <meta name="color-scheme" content="light dark">
   <link rel="icon" href="data:,">
-  <style>
-  :root{
-    --bg:#f2f5f3; --surface:#ffffff; --surface-2:#eaf0ed; --ink:#15211d; --ink-2:#44544e; --ink-3:#68766f;
-    --line:#d5dfdb; --line-strong:#b9c8c1;
-    --accent:#0b6b5d; --accent-ink:#ffffff;
-    --accent-soft:#dff0eb;
-    --pass:#157347; --pass-bg:#e3f2e8;
-    --fail:#b42318; --fail-bg:#fdecea;
-    --warn:#9a6700; --warn-bg:#fdf3d7;
-    --info:#175cd3; --info-bg:#e8effd;
-    --blocked:#6941c6; --blocked-bg:#f0ebfd;
-    --radius:10px; --radius-lg:14px;
-    --shadow:0 1px 2px rgba(21,33,29,.06),0 4px 16px rgba(21,33,29,.05);
-  }
-  @media (prefers-color-scheme: dark){
-    :root{
-      --bg:#0d1311; --surface:#151d1a; --surface-2:#1b2622; --ink:#e8f0ec; --ink-2:#b3c2bb; --ink-3:#8a9a93;
-      --line:#2a3833; --line-strong:#3a4d45;
-      --accent:#2fbf9f; --accent-ink:#06231c; --accent-soft:#123129;
-      --pass:#4cc38a; --pass-bg:#123324;
-      --fail:#ff8a7a; --fail-bg:#3a1a16;
-      --warn:#f5c04e; --warn-bg:#38300f;
-      --info:#84adff; --info-bg:#172a4d;
-      --blocked:#bdb0ff; --blocked-bg:#2b214d;
-      --shadow:0 1px 2px rgba(0,0,0,.35),0 4px 16px rgba(0,0,0,.25);
-    }
-  }
-  *{box-sizing:border-box}
-  @media (prefers-reduced-motion: reduce){ *{transition:none!important} }
-  body{margin:0;background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans Arabic",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;font-size:16px;line-height:1.75;-webkit-font-smoothing:antialiased}
-  .mono{font-family:"IBM Plex Mono",ui-monospace,monospace;direction:ltr;unicode-bidi:embed}
-  a{color:var(--accent);text-underline-offset:3px}
-  .wrap{max-width:1120px;margin:0 auto;padding:0 16px 64px}
-  /* ---------- hero ---------- */
-  .hero{padding:34px 0 8px}
-  .tag{display:inline-flex;align-items:center;gap:8px;background:var(--accent-soft);color:var(--accent);font-weight:600;font-size:.86rem;padding:6px 14px;border-radius:999px;border:1px solid var(--line)}
-  .tag .dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
-  h1{font-size:clamp(1.7rem,4.5vw,2.5rem);line-height:1.35;margin:16px 0 10px;font-weight:700}
-  h1 .thin{color:var(--ink-2);font-weight:500}
-  .lede{font-size:clamp(1rem,2.4vw,1.13rem);color:var(--ink-2);max-width:46em;margin:0 0 18px}
-  .disclaimer{display:flex;gap:12px;background:var(--warn-bg);border:1px solid var(--warn);border-radius:var(--radius);padding:12px 16px;color:var(--ink);font-size:.94rem;max-width:60em}
-  .disclaimer strong{color:var(--warn);white-space:nowrap}
-  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:22px 0 6px}
-  .stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg);padding:14px 16px;box-shadow:var(--shadow)}
-  .stat b{display:block;font-size:1.55rem;line-height:1.2;font-weight:700}
-  .stat span{color:var(--ink-2);font-size:.88rem}
-  /* ---------- sections ---------- */
-  section{margin-top:44px}
-  h2{font-size:1.42rem;line-height:1.4;margin:0 0 6px;font-weight:700}
-  h2 .no{color:var(--accent);font-family:"IBM Plex Mono",monospace;font-size:1.05rem;margin-inline-end:8px}
-  .sec-sub{color:var(--ink-2);margin:0 0 18px;max-width:52em}
-  h3{font-size:1.08rem;margin:0 0 8px;font-weight:600}
-  /* steps */
-  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-  .step{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg);padding:18px;box-shadow:var(--shadow)}
-  .step .n{width:34px;height:34px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:flex;align-items:center;justify-content:center;font-weight:700;margin-bottom:10px}
-  .step p{margin:0;color:var(--ink-2);font-size:.94rem}
-  /* ---------- checker ---------- */
-  .checker{background:var(--surface);border:1px solid var(--line-strong);border-radius:var(--radius-lg);box-shadow:var(--shadow);overflow:hidden}
-  .checker-head{padding:18px 20px;border-bottom:1px solid var(--line);background:var(--surface-2)}
-  .checker-head h3{margin:0 0 4px}
-  .checker-head p{margin:0;color:var(--ink-2);font-size:.93rem}
-  .presets{display:flex;flex-wrap:wrap;gap:10px;padding:16px 20px 4px}
-  .presets .lbl{width:100%;font-size:.88rem;color:var(--ink-3);font-weight:600}
-  button{font-family:inherit;cursor:pointer}
-  .btn{min-height:44px;padding:10px 18px;border-radius:var(--radius);border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);font-size:.95rem;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:border-color .15s,background .15s}
-  .btn:hover{border-color:var(--accent)}
-  .btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-size:1.02rem;padding:12px 26px}
-  .btn.primary:hover{filter:brightness(1.07)}
-  .btn.small{min-height:40px;padding:8px 14px;font-size:.9rem}
-  .btn[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
-  form{padding:8px 20px 20px}
-  fieldset{border:1px solid var(--line);border-radius:var(--radius-lg);padding:16px;margin:16px 0 0}
-  legend{font-weight:700;font-size:1rem;padding:0 8px}
-  legend .hint{font-weight:400;color:var(--ink-3);font-size:.85rem}
-  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 16px}
-  .grid.two{grid-template-columns:repeat(2,1fr)}
-  .field label{display:block;font-size:.9rem;font-weight:600;margin-bottom:5px}
-  .field label .unit{color:var(--ink-3);font-weight:400;font-size:.82rem}
-  .field input,.field select{width:100%;min-height:44px;padding:9px 12px;border:1px solid var(--line-strong);border-radius:8px;background:var(--surface);color:var(--ink);font-family:inherit;font-size:1rem}
-  .field input:focus,.field select:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:var(--accent)}
-  .field .note{font-size:.8rem;color:var(--ink-3);margin-top:3px;line-height:1.5}
-  .actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px;align-items:center}
-  .actions .fine{color:var(--ink-3);font-size:.86rem}
-  /* report */
-  #report{padding:0 20px 22px;display:none}
-  #report.show{display:block}
-  .rep-summary{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:6px 0 16px}
-  .rep-kpi{border-radius:var(--radius);padding:12px 14px;border:1px solid var(--line)}
-  .rep-kpi b{display:block;font-size:1.4rem;line-height:1.25}
-  .rep-kpi span{font-size:.86rem;color:var(--ink-2)}
-  .rep-kpi.k-pass{background:var(--pass-bg)} .rep-kpi.k-fail{background:var(--fail-bg)}
-  .rep-kpi.k-warn{background:var(--warn-bg)} .rep-kpi.k-gate{background:var(--info-bg)}
-  .gate-box{border:1px solid var(--info);background:var(--info-bg);border-radius:var(--radius);padding:12px 16px;font-size:.95rem;margin-bottom:16px}
-  .gate-box strong{color:var(--info)}
-  .plan-box{border:1px dashed var(--line-strong);border-radius:var(--radius);padding:12px 16px;font-size:.95rem;color:var(--ink-2);margin-bottom:16px;background:var(--surface-2)}
-  .result{border:1px solid var(--line);border-inline-start:5px solid var(--line-strong);border-radius:var(--radius);padding:14px 16px;margin-bottom:10px;background:var(--surface)}
-  .result.pass{border-inline-start-color:var(--pass)}
-  .result.fail{border-inline-start-color:var(--fail)}
-  .result.warn{border-inline-start-color:var(--warn)}
-  .result.skip{border-inline-start-color:var(--info);opacity:.92}
-  .result .r-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:4px}
-  .result .r-id{font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:.9rem;direction:ltr}
-  .result .r-name{font-weight:700}
-  .badge{font-size:.78rem;font-weight:700;padding:2px 10px;border-radius:999px}
-  .badge.pass{background:var(--pass-bg);color:var(--pass)}
-  .badge.fail{background:var(--fail-bg);color:var(--fail)}
-  .badge.warn{background:var(--warn-bg);color:var(--warn)}
-  .badge.skip{background:var(--info-bg);color:var(--info)}
-  .badge.sev{border:1px solid currentColor;background:transparent}
-  .badge.sev.crit{color:var(--fail)} .badge.sev.major{color:var(--warn)} .badge.sev.minor{color:var(--ink-2)}
-  .result p{margin:4px 0;font-size:.94rem}
-  .result .vals{color:var(--ink-2)}
-  .result .vals b{color:var(--ink)}
-  .result .fix{background:var(--surface-2);border-radius:8px;padding:8px 12px;margin-top:8px;font-size:.92rem}
-  .result .src{color:var(--ink-3);font-size:.84rem;margin-top:6px}
-  /* ---------- catalog ---------- */
-  .cat-group{margin-bottom:22px}
-  .cat-group>h3{display:flex;align-items:center;gap:10px}
-  .count-chip{background:var(--surface-2);border:1px solid var(--line);border-radius:999px;font-size:.82rem;padding:2px 12px;color:var(--ink-2);font-weight:600}
-  .rules{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
-  .rule{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg);padding:15px 17px;box-shadow:var(--shadow)}
-  .rule .r-top{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
-  .rule .r-id{font-family:"IBM Plex Mono",monospace;font-weight:600;color:var(--accent);direction:ltr}
-  .rule h4{margin:2px 0 6px;font-size:1rem;line-height:1.55}
-  .rule p{margin:0 0 6px;color:var(--ink-2);font-size:.92rem}
-  .rule .meta{font-size:.83rem;color:var(--ink-3)}
-  .rule .thr{font-weight:600;color:var(--ink)}
-  .st{font-size:.76rem;font-weight:700;padding:2px 9px;border-radius:999px;white-space:nowrap}
-  .st.ok{background:var(--pass-bg);color:var(--pass)}
-  .st.recheck{background:var(--warn-bg);color:var(--warn)}
-  .st.blocked{background:var(--blocked-bg);color:var(--blocked)}
-  /* ---------- pilot ---------- */
-  .pilot{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg);padding:18px;box-shadow:var(--shadow)}
-  .card p{color:var(--ink-2);font-size:.95rem;margin:0 0 8px}
-  .checklist{list-style:none;margin:0;padding:0}
-  .checklist li{display:flex;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line);font-size:.96rem}
-  .checklist li:last-child{border-bottom:none}
-  .checklist .box{flex:0 0 auto;width:22px;height:22px;border:2px solid var(--line-strong);border-radius:6px;margin-top:5px}
-  .metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}
-  .metric{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg);padding:16px;box-shadow:var(--shadow)}
-  .metric b{display:block;margin-bottom:4px}
-  .metric p{margin:0;color:var(--ink-2);font-size:.92rem}
-  /* open questions */
-  .open-list{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg);padding:8px 20px;box-shadow:var(--shadow)}
-  .open-list li{padding:10px 0;border-bottom:1px dashed var(--line)}
-  .open-list li:last-child{border-bottom:none}
-  .open-list .why{color:var(--ink-2);font-size:.92rem}
-  /* feedback */
-  .fb{background:var(--surface);border:1px solid var(--line-strong);border-radius:var(--radius-lg);padding:20px;box-shadow:var(--shadow)}
-  .fb ol{margin:0;padding-inline-start:22px}
-  .fb li{padding:5px 0}
-  .fb .row{display:flex;flex-wrap:wrap;gap:12px;margin-top:16px}
-  .toast{position:fixed;bottom:18px;inset-inline-start:50%;transform:translateX(50%);background:var(--ink);color:var(--bg);padding:10px 20px;border-radius:999px;font-size:.92rem;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;z-index:50;max-width:92vw;text-align:center}
-  [dir="rtl"] .toast{transform:translateX(-50%)}
-  .toast.show{opacity:1}
-  footer{margin-top:52px;border-top:1px solid var(--line);padding-top:20px;color:var(--ink-2);font-size:.9rem}
-  footer h3{color:var(--ink)}
-  footer ul{padding-inline-start:20px}
-  footer li{padding:3px 0;overflow-wrap:anywhere}
-  .foot-note{color:var(--ink-3);font-size:.85rem;margin-top:14px}
-  /* ---------- responsive ---------- */
-  @media (max-width:860px){
-    .stats{grid-template-columns:repeat(2,1fr)}
-    .steps{grid-template-columns:1fr}
-    .grid,.grid.two{grid-template-columns:1fr 1fr}
-    .rules{grid-template-columns:1fr}
-    .pilot{grid-template-columns:1fr}
-    .metrics{grid-template-columns:1fr}
-    .rep-summary{grid-template-columns:repeat(2,1fr)}
-  }
-  @media (max-width:520px){
-    .grid,.grid.two{grid-template-columns:1fr}
-    .wrap{padding:0 12px 48px}
-    form,#report,.checker-head,.presets{padding-inline:14px}
-    fieldset{padding:12px}
-  }
-
-/* Modular checker additions */
-[hidden]{display:none!important}
-.toolbar{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
-.sample-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px}
-.sample-grid .btn{padding:22px 16px;text-align:start;justify-content:flex-start;min-height:90px}
-.editor-panel{margin-top:20px;padding:18px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
-.editor-panel summary{cursor:pointer;font-weight:600}
-.editor-panel label{display:block;margin-top:16px}
-textarea{width:100%;max-width:100%;font:14px/1.6 ui-monospace,monospace;resize:vertical;background:var(--surface);color:var(--ink);padding:12px;border:1px solid var(--line);border-radius:10px;overflow-wrap:anywhere}
-.privacy,.notice{padding:12px 16px;background:var(--accent-soft);border-radius:10px;border:1px solid var(--line)}
-.gate-measures{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
-.status-note{font-weight:600;color:var(--warn)}
-.evidence{display:grid;gap:10px}.evidence div{padding:10px;border-inline-start:3px solid var(--line);background:var(--surface-2)}
-.evidence dd{margin:0}.evidence dt{font-weight:600}
-.result h3{margin:0}.result{overflow-wrap:anywhere}
-.disclaimer{display:block}.disclaimer strong{white-space:normal}
-.btn:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
-input[type=file]{max-width:100%;font:inherit}
-input[type=text]{font:inherit;padding:8px 12px;max-width:100%;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:8px}
-footer{margin-top:40px;color:var(--ink-2);font-size:14px}
-.mono,pre{overflow-wrap:anywhere;white-space:pre-wrap}
-#error{color:var(--fail)}
-dialog{width:min(650px,calc(100% - 28px));max-height:85vh;overflow:auto;color:var(--ink);background:var(--surface);border:1px solid var(--line-strong);border-radius:14px;padding:24px}
-dialog::backdrop{background:rgba(0,0,0,.55)}
-.measurement-preview{display:block;width:100%;max-width:360px;background:var(--surface-2);border:1px solid var(--line);border-radius:10px}
-#audit-events{padding-inline-start:24px;overflow-wrap:anywhere}
-.rules-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
-.rule{min-width:0;overflow-wrap:anywhere}.rule .r-top{display:flex;gap:10px;justify-content:space-between;align-items:center}
-@media(max-width:700px){.rules-grid{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){.gate-measures{grid-template-columns:1fr}.rep-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.toolbar .btn{width:auto}.wrap{padding-inline:14px}.r-head{flex-wrap:wrap}.disclaimer{padding:12px}h1{font-size:1.9rem}}
-
-.wrap { max-width: 1440px; }
-.workspace { display: grid; grid-template-columns: minmax(310px, 385px) minmax(0, 1fr); gap: 24px; align-items: start; margin-top: 24px; }
-.workspace-main { min-width: 0; }
-.workspace-main > section:first-child { margin-top: 0; }
-.assistant-panel { position: sticky; top: 12px; min-width: 0; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); box-shadow: var(--shadow); }
-.assistant-header { padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; gap: 8px; border-bottom: 1px solid var(--line); }
-.assistant-header h2 { margin: 0; font-size: 1.13rem; }
-.assistant-log { display: flex; flex-direction: column; gap: 10px; list-style: none; margin: 0; padding: 14px 16px; overflow-y: auto; max-height: min(260px, 29vh); }
-.chat-bubble { align-self: flex-start; max-width: 94%; padding: 10px 12px; border-radius: 12px; background: var(--surface-2); white-space: pre-wrap; overflow-wrap: anywhere; }
-.chat-bubble.user { align-self: flex-end; background: var(--accent-soft); color: var(--ink); }
-#assistant-form { margin: 0; padding: 12px 16px 16px; border-top: 1px solid var(--line); }
-.assistant-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; max-height: min(280px, 34vh); overflow-y: auto; }
-.assistant-fields label { display: flex; flex-direction: column; font-size: .9rem; min-width: 0; overflow-wrap: anywhere; }
-.assistant-fields label:only-child { grid-column: 1 / -1; }
-.assistant-fields input, .assistant-fields select, #rule-search { width: 100%; min-width: 0; min-height: 42px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--surface); color: var(--ink); font: inherit; padding: 6px 9px; }
-.assistant-fields input { direction: ltr; text-align: start; }
-.assistant-error { font-size: .9rem; color: var(--fail); margin: 0; }
-.assistant-error:not(:empty) { margin-top: 8px; }
-.assistant-actions { margin-top: 12px; gap: 8px; }
-.assistant-actions .btn { min-width: 0; white-space: normal; }
-.filter-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 10px 0 16px; }
-.preview-fix, #preview-close { margin-top: 10px; }
-.comparison { background: var(--surface-2); border-radius: 8px; padding: 8px 12px; margin-bottom: 8px; }
-.comparison dl { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 4px 0; }
-.comparison dd { margin: 0; font-weight: 700; overflow-wrap: anywhere; }
-.element-name, .decision-state { color: var(--ink-2); }
-#rule-search { display: block; max-width: 36rem; margin-top: 6px; }
-#rule-search-count { color: var(--ink-2); }
-.audit-actions, .rule-badges { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-#download-audit { text-decoration: none; }
-#download-audit[aria-disabled="true"], #clear-audit:disabled { cursor: not-allowed; opacity: .55; }
-#audit-error { color: var(--fail); }
-.sample-grid .btn { min-height: 60px; padding: 12px; }
-@media (max-height: 680px) { .assistant-panel { position: static; } }
-@media (max-width: 900px) {
-  .workspace { grid-template-columns: minmax(0, 1fr); }
-  .assistant-panel { position: static; }
-  .assistant-log { max-height: 230px; }
-  .assistant-fields { max-height: 290px; }
+  <style>:root {
+  color-scheme: light dark;
+  --canvas: #f4f6f8;
+  --paper: #fff;
+  --soft: #edf1f5;
+  --line: #d3dae3;
+  --input-line: #7f8c9c;
+  --ink: #172334;
+  --muted: #47566a;
+  --accent: #20568a;
+  --accent-ink: #fff;
+  --accent-soft: #e8f2fc;
+  --critical: #9a2733;
+  --critical-soft: #fceef0;
+  --major: #7e4b08;
+  --major-soft: #fff3dd;
+  --exempt: #236348;
+  --exempt-soft: #eaf6ee;
+  --shadow: 0 2px 4px rgb(22 39 58 / 4%), 0 12px 30px rgb(22 39 58 / 5%);
 }
-@media (max-width: 420px) { .assistant-fields { grid-template-columns: minmax(0, 1fr); } }
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --canvas: #131922;
+    --paper: #1c2531;
+    --soft: #263342;
+    --line: #3b4b60;
+    --input-line: #8092a8;
+    --ink: #eef4fb;
+    --muted: #b9c7d7;
+    --accent: #a4d0ff;
+    --accent-ink: #14243b;
+    --accent-soft: #2a4058;
+    --critical: #ffacb5;
+    --critical-soft: #41252d;
+    --major: #ffcf85;
+    --major-soft: #3c3020;
+    --exempt: #98dfba;
+    --exempt-soft: #203b33;
+    --shadow: 0 8px 20px rgb(0 0 0 / 12%);
+  }
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0;
+  background: var(--canvas);
+  color: var(--ink);
+  font: 1rem/1.6 -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", Tahoma, sans-serif;
+  text-align: start;
+}
+h1, h2, h3, p { margin: 0; overflow-wrap: anywhere; }
+h1 { font-size: clamp(1.5rem, 3vw, 2rem); line-height: 1.25; letter-spacing: -.025em; }
+html[dir="rtl"] h1 { letter-spacing: normal; }
+h2 { font-size: 1.25rem; line-height: 1.35; }
+h3 { font-size: 1.0625rem; line-height: 1.45; }
+button, input, select, textarea { font: inherit; }
+button, input, select, textarea, summary { color: inherit; }
+button, a, summary { -webkit-tap-highlight-color: transparent; }
+:is(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+a { color: var(--accent); }
+.wrap { max-width: 1280px; margin-inline: auto; padding: 0 clamp(14px, 3.1vw, 40px) 32px; }
+.app-header, .brand, .toolbar, .actions, .audit-actions, .rule-badges {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.app-header { justify-content: space-between; padding-block: 24px 17px; gap: 6px 12px; }
+.brand { flex-wrap: nowrap; min-width: 0; gap: 14px; }
+.brand-mark {
+  flex: 0 0 46px;
+  height: 46px;
+  border-radius: 13px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  display: grid;
+  place-items: center;
+  font-size: 1.8rem;
+  line-height: 1;
+}
+.lede, .caption, .meta, .assistant-privacy { color: var(--muted); }
+.lede { margin-block-start: 4px; }
+.disclaimer {
+  padding: 9px 12px;
+  border-inline-start: 3px solid var(--input-line);
+  background: var(--soft);
+  border-radius: 8px;
+  font-size: .9375rem;
+}
+.section-nav { display: flex; gap: 4px; flex-wrap: wrap; margin-block: 10px 14px; }
+.btn {
+  min-block-size: 44px;
+  min-inline-size: 44px;
+  padding: 8px 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--paper);
+  color: var(--ink);
+  font-weight: 650;
+  font-size: .9375rem;
+  line-height: 1.4;
+  text-decoration: none;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.btn.quiet { background: transparent; border-color: transparent; }
+.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.btn:not(.primary):hover { background: var(--soft); }
+.btn.primary:hover { box-shadow: inset 0 0 0 2px rgb(0 0 0 / 14%); }
+.btn:not(:disabled):active { transform: translateY(1px); }
+.btn[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.btn:disabled, .btn[aria-disabled="true"] { cursor: not-allowed; opacity: .62; }
+.toolbar { justify-content: space-between; }
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(300px, 355px) minmax(0, 1fr);
+  align-items: start;
+  gap: 20px;
+}
+.workspace-main, .assistant-panel { min-width: 0; }
+.workspace-main { display: grid; gap: 18px; }
+.surface, .assistant-panel, .rule, dialog {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--paper);
+  box-shadow: var(--shadow);
+}
+.assistant-panel { position: sticky; inset-block-start: 12px; }
+.assistant-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 13px 14px; border-block-end: 1px solid var(--line); }
+#assistant-progress { font-size: .875rem; color: var(--muted); margin-block-start: 3px; }
+.assistant-log {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-block-size: min(240px, 28vh);
+  overflow: auto;
+  padding: 12px 14px;
+  margin: 0;
+  list-style: none;
+}
+.chat-bubble {
+  align-self: flex-start;
+  max-inline-size: 94%;
+  padding: 8px 11px;
+  background: var(--soft);
+  border-radius: 10px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.chat-bubble.user { align-self: flex-end; background: var(--accent-soft); }
+.chat-bubble.current-question { background: transparent; padding-inline: 0; font-weight: 650; }
+#assistant-form { display: grid; gap: 8px; padding: 0 14px 10px; }
+.assistant-fields { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; max-block-size: min(292px,37vh); overflow: auto; padding: 4px; margin: -4px; }
+.assistant-fields label { display: grid; gap: 3px; align-content: start; min-inline-size: 0; font-size: .9rem; font-weight: 600; }
+.assistant-fields label:only-child { grid-column: 1 / -1; }
+:is(.assistant-fields input, .assistant-fields select, #rule-search, input[type="text"], textarea) {
+  min-inline-size: 0;
+  inline-size: 100%;
+  min-block-size: 44px;
+  border: 1px solid var(--input-line);
+  border-radius: 8px;
+  background: var(--paper);
+  padding: 7px 10px;
+  font-size: 1rem;
+}
+.assistant-fields input { text-align: start; unicode-bidi: plaintext; }
+[aria-invalid="true"] { border-color: var(--critical) !important; }
+.assistant-actions .primary { flex-grow: 1; }
+.assistant-privacy { padding: 0 14px 12px; font-size: .875rem; }
+.assistant-error, .field-error, #audit-error, #error { color: var(--critical); }
+:is(.assistant-error, .field-error, .feedback, #audit-state, #audit-error, #error):empty { display: none; }
+.feedback { color: var(--accent); font-size: .9rem; padding-block: 5px; }
+.caption, .status-note { font-size: .875rem; margin-block: 8px; }
+.report-panel, .samples-panel { padding: clamp(14px, 2.4vw, 24px); scroll-margin-block-start: 16px; }
+.report-toolbar { gap: 6px; }
+#report-empty { padding-block: 15px 3px; }
+#report-empty h3 { margin-block-end: 4px; }
+#report-empty p { color: var(--muted); }
+.sample-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; margin-block-start: 12px; }
+.sample-grid .btn { justify-content: flex-start; text-align: start; }
+.editor-panel { margin-block-start: 10px; }
+.editor-panel summary { cursor: pointer; font-weight: 650; min-block-size: 44px; padding-block: 8px; }
+.editor-panel label { display: block; margin-block: 8px 4px; }
+.editor-panel input[type="file"] { inline-size: 100%; min-block-size: 44px; }
+textarea { resize: vertical; font-family: ui-monospace, monospace; }
+.project-name { margin-block: 10px; color: var(--muted); }
+.rep-summary { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 8px; }
+.stat { display: grid; gap: 4px; min-inline-size: 0; padding: 12px; border-radius: 11px; background: var(--soft); }
+.stat b, .gate-measures .mono, .value, .comparison dd { font-variant-numeric: tabular-nums; }
+.stat b { font-size: clamp(1.65rem,3vw,2.35rem); line-height: 1.12; }
+.stat span { font-weight: 600; font-size: .875rem; }
+.stat[data-stat="critical"] { background: var(--critical-soft); color: var(--critical); }
+.stat[data-stat="major"] { background: var(--major-soft); color: var(--major); }
+.gate-box { margin-block-start: 12px; padding: 13px; background: var(--soft); border-radius: 11px; }
+.gate-box[data-gate="exempt"] { background: var(--exempt-soft); color: var(--exempt); }
+.gate-box[data-gate="required"] { background: var(--major-soft); color: var(--major); }
+.gate-box > strong { font-size: .875rem; }
+.gate-measures { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; margin-block: 10px; }
+.gate-measures p { font-size: .875rem; }
+.gate-measures .mono { display: inline-block; direction: ltr; unicode-bidi: isolate; font-size: 1.2rem; font-weight: 700; }
+.filter-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-block: 12px; }
+.filter-bar > span { margin-inline-end: 6px; color: var(--muted); }
+.filter-bar [data-severity="critical"] { color: var(--critical); }
+.filter-bar [data-severity="major"] { color: var(--major); }
+.filter-bar [data-severity="critical"][aria-pressed="true"] { background: var(--critical-soft); border-color: var(--critical); }
+.filter-bar [data-severity="major"][aria-pressed="true"] { background: var(--major-soft); border-color: var(--major); }
+.result {
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-inline-start: 3px solid var(--input-line);
+  border-radius: 11px;
+  margin-block-end: 12px;
+  overflow-wrap: anywhere;
+}
+.result[data-level="critical"] { border-inline-start-color: var(--critical); }
+.result[data-level="major"] { border-inline-start-color: var(--major); }
+.r-head, .r-top { display: flex; align-items: center; gap: 6px 10px; flex-wrap: wrap; }
+.r-head .badge { margin-inline-start: auto; }
+.r-top { justify-content: space-between; }
+.r-id { direction: ltr; unicode-bidi: isolate; font: 650 .875rem/1.4 ui-monospace, monospace; color: var(--muted); }
+.badge, .tag { font-size: .8125rem; line-height: 1.3; font-weight: 700; padding: 4px 8px; border-radius: 999px; background: var(--soft); color: var(--muted); }
+.badge.crit { background: var(--critical-soft); color: var(--critical); }
+.badge.major { background: var(--major-soft); color: var(--major); }
+.element-name, .status-note, .decision-state { color: var(--muted); }
+.result > p, .rule > p { margin-block: 6px; }
+.evidence { display: grid; gap: 8px; margin-block: 8px; }
+.evidence > div, .comparison { padding: 10px; background: var(--soft); border-radius: 9px; }
+.evidence dt { font-weight: 650; margin-block-end: 4px; }
+.evidence dd, .comparison dl { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; margin: 0; }
+.evidence dd > span { font-size: .875rem; color: var(--muted); }
+.value { display: block; font-size: 1.1875rem; font-weight: 700; color: var(--ink); }
+.preview-fix { margin-block-start: 8px; }
+.notice { padding: 10px 12px; margin-block: 8px; border-radius: 8px; background: var(--soft); }
+dialog { max-block-size: 90dvh; overflow: auto; inline-size: min(640px, calc(100% - 24px)); padding: 18px; color: var(--ink); }
+dialog.detail-dialog { inline-size: min(915px, calc(100% - 24px)); }
+dialog::backdrop { background: rgb(10 19 30 / 60%); }
+.dialog-toolbar { margin-block-end: 10px; }
+.comparison { margin-block: 8px; }
+.comparison dd { margin: 0; font-size: 1.125rem; font-weight: 700; }
+.field { margin-block: 14px 8px; }
+.field label { display: block; margin-block-end: 4px; }
+.rules-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
+.rule { padding: 13px; min-width: 0; overflow-wrap: anywhere; }
+.rule h3 { margin-block: 5px; }
+#rule-search { display: block; max-inline-size: 38rem; margin-block-start: 6px; }
+#rule-search-count { color: var(--muted); margin-block: 6px; }
+#audit-events { padding-inline-start: 24px; overflow-wrap: anywhere; }
+footer { margin-block-start: 20px; font-size: .875rem; color: var(--muted); }
+
+@media (max-width: 800px) {
+  .workspace { grid-template-columns: minmax(0,1fr); gap: 12px; }
+  .workspace-main { gap: 12px; }
+  .assistant-panel { position: static; }
+  .assistant-log { max-block-size: 150px; }
+  .assistant-fields { max-block-size: 245px; }
+}
+@media (max-width: 500px) {
+  .app-header { display: grid; grid-template-columns: minmax(0,1fr) auto; padding-block: 12px 9px; gap: 6px; }
+  .brand { gap: 0; }
+  .brand-mark { display: none; }
+  .lede, .disclaimer { font-size: .875rem; line-height: 1.5; }
+  .section-nav { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); margin-block: 4px 7px; }
+  .section-nav .btn { font-size: .875rem; padding-inline: 4px; }
+  #language { padding-inline: 7px; }
+  .assistant-header { padding-block: 6px; }
+  .assistant-log { max-block-size: 115px; padding-block: 6px; }
+  .assistant-fields, .rules-grid { grid-template-columns: minmax(0,1fr); }
+  .report-panel { padding: 12px; }
+  #report-empty { padding-block-start: 6px; }
+  .rep-summary { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (max-width: 350px) {
+  h1 { font-size: 1.375rem; }
+  .assistant-privacy { display: none; }
+  .assistant-header { gap: 4px; }
+  .assistant-header > button { padding-inline: 6px; }
+}
+@media (max-height: 680px) {
+  .assistant-panel { position: static; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; }
+  .btn:not(:disabled):active { transform: none; }
+}
 </style>
   <title>فاحص الكود المصري — نسخة توضيحية</title>
 </head>
 <body>
 <div class="wrap">
-  <header class="hero">
-    <div class="toolbar"><span class="tag" data-i18n="version"></span><button class="btn small" id="language" type="button">English</button></div>
-    <h1 data-i18n="title"></h1>
-    <p class="lede" data-i18n="intro"></p>
-    <div class="disclaimer" data-i18n="appDisclaimer">الفحص ليس شهادة مطابقة — القرار النهائي للمهندس المسؤول</div>
-    <p class="privacy" data-i18n="privacy"></p>
+  <header class="app-header">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">⌑</span>
+      <div><h1 data-i18n="title">فاحص الكود المصري</h1><p class="lede" data-i18n="intro">راجع قياسات مشروع سكني مقابل الكود المصري.</p></div>
+    </div>
+    <button class="btn quiet" id="language" type="button" lang="en">English</button>
   </header>
+  <div class="disclaimer page-disclaimer" data-i18n="appDisclaimer">الفحص ليس شهادة مطابقة — القرار النهائي للمهندس المسؤول</div>
+  <nav class="section-nav" data-i18n-label="navigation">
+    <a class="btn quiet" href="#report-section" data-i18n="report">تقرير الفحص</a>
+    <button type="button" class="btn quiet" id="open-catalogue" aria-haspopup="dialog" data-i18n="catalogue">كتالوج القواعد</button>
+    <button type="button" class="btn quiet" id="open-audit" aria-haspopup="dialog" data-i18n="audit">سجل القرارات</button>
+  </nav>
   <main class="workspace">
     <aside class="assistant-panel" aria-labelledby="assistant-title">
-      <header class="assistant-header"><h2 id="assistant-title" data-i18n="assistantTitle"></h2><button type="button" class="btn small" id="assistant-reset" data-i18n="assistantReset"></button></header>
+      <header class="assistant-header">
+        <div><h2 id="assistant-title" data-i18n="assistantTitle">مساعد الفحص</h2><p id="assistant-progress"></p></div>
+        <button type="button" class="btn quiet" id="assistant-reset" data-i18n="assistantReset"></button>
+      </header>
       <ol id="assistant-log" class="assistant-log" aria-live="polite" aria-relevant="additions text"></ol>
       <form id="assistant-form" novalidate autocomplete="off">
         <div id="assistant-fields" class="assistant-fields"></div>
@@ -281,11 +332,36 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
           <button type="button" class="btn" id="assistant-next" hidden></button>
         </div>
       </form>
+      <p class="assistant-privacy" data-i18n="privacy"></p>
     </aside>
     <div class="workspace-main">
-    <section aria-labelledby="samples-title">
+    <section id="report-section" class="surface report-panel" aria-labelledby="report-title" tabindex="-1">
+      <div class="toolbar report-toolbar">
+        <h2 id="report-title" data-i18n="report">تقرير الفحص</h2>
+        <div class="actions report-actions">
+          <a class="btn quiet" id="jump-samples" href="#sample-projects" data-i18n="samples" hidden></a>
+          <button class="btn quiet" type="button" id="undo" data-i18n="undo" hidden></button>
+          <button class="btn" id="download-report" data-i18n="download" type="button" hidden></button>
+        </div>
+      </div>
+      <div id="report-empty">
+        <h3 data-i18n="emptyTitle">النتيجة هتظهر هنا</h3>
+        <p data-i18n="emptyGuide">ابدأ بإدخال ارتفاع أعلى دور في مساعد الفحص، أو جرّب مشروعًا توضيحيًا.</p>
+      </div>
+      <p id="report-feedback" class="feedback" role="status"></p>
+      <div id="report" hidden>
+        <div id="report-summary"></div>
+        <div id="severity-filters" class="filter-bar" role="group" aria-labelledby="filter-label">
+          <span id="filter-label" data-i18n="filterLabel"></span>
+          <button class="btn quiet" type="button" data-severity="all" aria-pressed="true" data-i18n="filterAll"></button>
+          <button class="btn quiet" type="button" data-severity="critical" aria-pressed="false" data-i18n="critical"></button>
+          <button class="btn quiet" type="button" data-severity="major" aria-pressed="false" data-i18n="major"></button>
+        </div>
+        <div id="report-findings"></div>
+      </div>
+    </section>
+    <section id="sample-projects" class="surface samples-panel" aria-labelledby="samples-title" tabindex="-1">
       <h2 id="samples-title" data-i18n="samples"></h2>
-      <p class="sec-sub" data-i18n="draft"></p>
       <div class="sample-grid" id="samples">
         <button class="btn" id="preset-ok" type="button" data-i18n="ok" aria-pressed="false"></button>
         <button class="btn" id="preset-deep-basement" type="button" data-i18n="deepBasement" aria-pressed="false"></button>
@@ -298,25 +374,24 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
         <input id="import-file" type="file" accept=".json,application/json">
         <label for="project-json" data-i18n="jsonData"></label>
         <textarea id="project-json" dir="ltr" rows="10" spellcheck="false"></textarea>
-        <div class="actions"><button type="button" class="btn primary" id="run-import" data-i18n="run"></button><button type="button" class="btn" id="export-project" data-i18n="exportProject"></button></div>
+        <div class="actions"><button type="button" class="btn primary" id="run-import" data-i18n="run"></button><button type="button" class="btn" id="export-project" data-i18n="exportProject" disabled></button></div>
+        <p id="import-feedback" class="feedback" role="status"></p>
       </details>
       <p id="error" role="alert"></p>
     </section>
-    <section id="report-section" aria-labelledby="report-title" hidden>
-      <div class="toolbar"><h2 id="report-title" data-i18n="report"></h2><button class="btn" id="download-report" data-i18n="download" type="button"></button></div>
-      <div id="severity-filters" class="filter-bar" role="group" aria-labelledby="filter-label">
-        <span id="filter-label" data-i18n="filterLabel"></span>
-        <button class="btn small" type="button" data-severity="all" aria-pressed="true" data-i18n="filterAll"></button>
-        <button class="btn small" type="button" data-severity="critical" aria-pressed="false" data-i18n="critical"></button>
-        <button class="btn small" type="button" data-severity="major" aria-pressed="false" data-i18n="major"></button>
-      </div>
-      <div id="report" aria-live="polite"></div>
-      <div class="actions"><button class="btn" type="button" id="undo" data-i18n="undo" disabled></button></div>
-    </section>
-    <section id="catalogue-section"><h2 data-i18n="catalogue"></h2><p data-i18n="catalogueNote"></p><label for="rule-search" data-i18n="ruleSearch"></label><input id="rule-search" type="search" autocomplete="off"><p id="rule-search-count" role="status"></p><div id="rules-catalogue" class="rules-grid"></div></section>
-    <section id="audit-section">
+    </div>
+  </main>
+  <dialog id="catalogue-section" class="detail-dialog" aria-labelledby="catalogue-title">
+    <div class="toolbar dialog-toolbar"><h2 id="catalogue-title" data-i18n="catalogue"></h2><button class="btn quiet" type="button" data-close="catalogue-section" data-i18n="close"></button></div>
+    <p data-i18n="catalogueNote"></p>
+    <label for="rule-search" data-i18n="ruleSearch"></label>
+    <input id="rule-search" type="search" autocomplete="off" autofocus>
+    <p id="rule-search-count" role="status"></p>
+    <div id="rules-catalogue" class="rules-grid"></div>
+  </dialog>
+  <dialog id="audit-section" class="detail-dialog" aria-labelledby="audit-title">
+      <div class="toolbar dialog-toolbar"><h2 id="audit-title" data-i18n="audit"></h2><button class="btn quiet" type="button" data-close="audit-section" data-i18n="close"></button></div>
       <div class="toolbar">
-        <h2 data-i18n="audit"></h2>
         <div class="audit-actions">
           <a id="download-audit" class="btn" role="button" download="egyptian-code-audit.json" aria-disabled="true" data-i18n="downloadAudit"></a>
           <button id="clear-audit" class="btn" type="button" data-i18n="clearAudit"></button>
@@ -325,17 +400,15 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
       <p data-i18n="auditLimits"></p>
       <p id="audit-state" role="status"></p>
       <p id="audit-error" role="alert"></p>
+      <p id="audit-feedback" class="feedback" role="status"></p>
       <ol id="audit-events"></ol>
-    </section>
-    </div>
-  </main>
+  </dialog>
   <dialog id="preview-dialog" aria-labelledby="preview-title">
-    <h2 id="preview-title" data-i18n="preview"></h2>
+    <div class="toolbar dialog-toolbar"><h2 id="preview-title" data-i18n="preview"></h2><button type="button" class="btn quiet" id="preview-close" data-i18n="close"></button></div>
     <div id="preview-content"></div>
     <div class="field"><label for="actor" data-i18n="actor"></label><input id="actor" type="text" maxlength="120" autocomplete="off"></div>
-    <div class="actions"><button class="btn primary" id="approve" type="button" data-i18n="approve"></button><button class="btn" id="decline" type="button" data-i18n="decline"></button></div>
-    <button type="button" class="btn small" id="preview-close" data-i18n="previewClose"></button>
-    <p id="preview-error" role="alert"></p>
+    <div class="actions"><button class="btn primary" id="approve" type="button" data-i18n="approve" aria-describedby="preview-error"></button><button class="btn" id="decline" type="button" data-i18n="decline" aria-describedby="preview-error"></button></div>
+    <p id="preview-error" class="field-error" role="alert"></p>
   </dialog>
   <footer><p data-i18n="footer"></p></footer>
 </div>
@@ -862,7 +935,7 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
   ];
   const yesNo = [['yes','نعم','Yes'],['no','لا','No']];
   const steps = [
-    {key:'top_floor_m', question:pair('نبدأ ببوابة الحريق EG-06. ما ارتفاع أعلى دور عن منسوب الشارع؟','Let’s start with fire gate EG-06. What is the top floor height above street level?'), fields:[number('top_floor_m','الارتفاع بالمتر','Height (m)',{zero:true})]},
+    {key:'top_floor_m', question:pair('ما ارتفاع أعلى دور عن منسوب الشارع؟','What is the top floor height above street level?'), fields:[number('top_floor_m','الارتفاع بالمتر','Height (m)',{zero:true})]},
     {key:'largest_floor_m2', question:pair('ما مساحة أكبر دور، بما في ذلك البدروم إن وُجد؟','What is the largest floor area, including the basement if present?'), fields:[number('largest_floor_m2','المساحة بالمتر المربع','Area (m²)')]},
     {key:'basement_depth_m', question:pair('ما عمق البدروم تحت منسوب الشارع؟ اكتب 0 إذا لم يوجد بدروم.','How deep is the basement below street level? Enter 0 if there is no basement.'), fields:[number('basement_depth_m','العمق بالمتر','Depth (m)',{zero:true})]},
     {key:'rooms', question:pair('أضف قياسات الغرف واحدة واحدة.','Add your room measurements one room at a time.'), fields:[
@@ -905,6 +978,10 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
     en:{intro:'I’ll review entered measurements using draft rules for residential buildings.', send:'Send answer', add:'Check item', next:'Continue', skip:'Skip for review', finish:'Show report', select:'Choose', numeric:'Enter a valid number in the indicated unit.', required:'Complete the required fields.', empty:'Enter at least one measurement or skip this step.', saved:'Measurement recorded.', skipped:'Measurements left for review.', result:'illustrative findings', review:'items for review', done:'Your report is ready. Review the cards and proposed measurements.', at:'Now', room:'Room', stair:'Stair', door:'Door', corridor:'Escape corridor', exit:'Exit door', floor:'Floor'}
   };
   const byId = id => document.getElementById(id);
+  const progress = {
+    ar:['بوابة الحريق EG-06 · الارتفاع','بوابة الحريق EG-06 · المساحة','بوابة الحريق EG-06 · البدروم','قياسات الغرف','قياسات السلالم','قياسات الأبواب','قياسات الهروب'],
+    en:['Fire gate EG-06 · Height','Fire gate EG-06 · Area','Fire gate EG-06 · Basement','Room measurements','Stair measurements','Door measurements','Egress measurements']
+  };
   const displayNumber = input => input.trim()
     .replace(/[٠-٩۰-۹]/g, digit => String(digit.charCodeAt(0) & 15))
     .replace(/[٫,]/g, '.').replace(/٬/g, '');
@@ -925,7 +1002,7 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
         name_ar:'مشروع من المحادثة', name_en:'Guided project', rooms:[], stairs:[], doors:[], projections:[],
         escape_elements:[], exit_floors:[], escape_doors:[], unit_travel:[], stair_ventilation:[]
       }};
-      addMessage(pair(labels.ar.intro,labels.en.intro));
+      transcript.replaceChildren();
       question();
       drawForm();
       drawMessages();
@@ -934,15 +1011,15 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
       state.messages.push({text, from});
     }
     function question() {
-      addMessage(steps[state.step].question);
+      addMessage(steps[state.step].question,'current-question');
     }
-    function drawMessages() {
-      transcript.replaceChildren(...state.messages.map(({text,from}) => {
-        const item = document.createElement('li');
-        item.className = 'chat-bubble '+from;
-        item.textContent = text[lang];
-        return item;
-      }));
+    function drawMessages(retranslate=false) {
+      state.messages.forEach(({text,from},index)=>{
+        let item=transcript.children[index];
+        if(!item){item=document.createElement('li');item.textContent=text[lang];transcript.append(item);}
+        else if(retranslate)item.textContent=text[lang];
+        item.className='chat-bubble '+(index===state.messages.length-1||from==='user'?from:'');
+      });
       transcript.scrollTop = transcript.scrollHeight;
     }
     function shown(field, value) {
@@ -964,6 +1041,9 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
       const values = keepValues ? Object.fromEntries(new FormData(form)) : {};
       fields.replaceChildren();
       form.hidden = state.done;
+      byId('assistant-progress').textContent=state.done
+        ?(lang==='ar'?'تقرير الفحص جاهز':'Check report ready')
+        :progress[lang][state.step];
       if (state.done) return;
       const step = steps[state.step];
       for (const field of step.fields) {
@@ -978,8 +1058,10 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
         } else {
           input.inputMode = field.integer?'numeric':'decimal';
           input.maxLength = 24;
+          input.dir = 'auto';
         }
         input.value = values[field.key] || '';
+        input.setAttribute('aria-describedby','assistant-error');
         label.append(input);
         fields.append(label);
       }
@@ -994,20 +1076,21 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
     function parse() {
       const data = new FormData(form);
       const answer = {};
+      const invalid=(message,field)=>Object.assign(new Error(message),{field});
       for (const field of steps[state.step].fields) {
         if (!data.has(field.key)) continue;
         const raw = data.get(field.key).trim();
         if (!raw && field.optional) continue;
-        if (!raw) throw Error('required');
+        if (!raw) throw invalid('required',field.key);
         if (field.options) {
-          if (!field.options.some(option => option.value===raw)) throw Error('required');
+          if (!field.options.some(option => option.value===raw)) throw invalid('required',field.key);
           answer[field.key] = raw;
           continue;
         }
         const decimal = displayNumber(raw);
         const value = Number(decimal);
         if (!/^(?:\d+(?:\.\d+)?|\.\d+)$/.test(decimal) || !Number.isFinite(value) ||
-          (!field.zero && value<=0) || (field.integer && !Number.isSafeInteger(value))) throw Error('numeric');
+          (!field.zero && value<=0) || (field.integer && !Number.isSafeInteger(value))) throw invalid('numeric',field.key);
         answer[field.key] = value;
       }
       if (!Object.keys(answer).length) throw Error('empty');
@@ -1055,7 +1138,7 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
         const format=(e,value)=>EgyptReport.formatMeasurement(value,e.unit,e.field,l);
         const measurements=findings.flatMap(finding=>finding.evidence.map(e=>
           finding.rule_id+' · '+format(e,e.measured)+' → '+format(e,e.required))).join('\n');
-        return [l,findings.length+' '+labels[l].result+' · '+reviews+' '+labels[l].review+(measurements?'\n'+measurements:'')];
+        return [l,labels[l].saved+' '+findings.length+' '+labels[l].result+' · '+reviews+' '+labels[l].review+(measurements?'\n'+measurements:'')];
       }));
     }
     form.addEventListener('submit', event => {
@@ -1063,7 +1146,15 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
       if (!enabled || state.done) return;
       let answer;
       try { answer = parse(); }
-      catch (error) { state.error = error.message; byId('assistant-error').textContent = labels[lang][state.error]; return; }
+      catch (error) {
+        state.error=error.message;
+        const input=form.elements.namedItem(error.field);
+        form.querySelector('[aria-invalid="true"]')?.removeAttribute('aria-invalid');
+        input?.setAttribute('aria-invalid','true');
+        input?.focus();
+        byId('assistant-error').textContent=labels[lang][state.error];
+        return;
+      }
       state.error = null;
       const step = steps[state.step];
       const reply = Object.fromEntries(['ar','en'].map(l=>[l,step.fields.filter(field=>Object.hasOwn(answer,field.key)).map(field=>{
@@ -1113,7 +1204,7 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
     byId('assistant-reset').addEventListener('click',()=>{onReset();reset();});
     reset();
     return {
-      translate(nextLanguage) {lang=nextLanguage;drawForm(true);drawMessages();},
+      translate(nextLanguage) {lang=nextLanguage;drawForm(true);drawMessages(true);},
       setEnabled(value) {enabled=value;drawForm(true);}
     };
   }
@@ -1245,6 +1336,26 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
  copy.en.could='Outside scope';
  copy.ar.structureOnly='تُعرض هذه القاعدة للرجوع إليها من غير حدود أو نتائج فحص.';
  copy.en.structureOnly='This rule is shown for reference without thresholds or findings.';
+ Object.assign(copy.ar,{
+   intro:'راجع قياسات مشروع سكني مقابل الكود المصري.',privacy:'القياسات بتفضل في متصفحك.',
+   navigation:'أقسام الفحص',report:'تقرير الفحص',samples:'مشاريع توضيحية',close:'إغلاق',
+   emptyTitle:'النتيجة هتظهر هنا',emptyGuide:'ابدأ بإدخال ارتفاع أعلى دور في مساعد الفحص، أو جرّب مشروعًا توضيحيًا.',
+   reportReady:'تقرير الفحص جاهز.',reportDownload:'بدأ تنزيل تقرير الفحص.',auditDownload:'بدأ تنزيل سجل التدقيق.',
+   undoDone:'تم التراجع عن آخر تغيير.',previewChanged:'تم حفظ التعديل في بيانات المحاكاة.',projectDownload:'بدأ تنزيل بيانات المشروع.',
+   reviewSaved:'تم تسجيل الموافقة للمراجعة الهندسية.',declineSaved:'تم تسجيل الرفض.',fileReady:'الملف جاهز للفحص.',
+   importNote:'اختر ملف قياسات JSON من جهازك. يلزم اعتماد القواعد لفتح فحص المشروعات المستوردة.',
+   invalid:'اختر ملف JSON صالح أو صحّح النص، وتأكد إن حجمه 1 ميجابايت أو أقل.'
+ });
+ Object.assign(copy.en,{
+   intro:'Review residential design measurements against the Egyptian building code.',privacy:'Your measurements stay in your browser.',
+   navigation:'Review sections',report:'Check report',samples:'Sample projects',close:'Close',
+   emptyTitle:'Your findings will appear here',emptyGuide:'Enter the top floor height in the check assistant, or try a sample project.',
+   reportReady:'Your check report is ready.',reportDownload:'Report download started.',auditDownload:'Audit download started.',
+   undoDone:'Last change undone.',previewChanged:'Change applied to the simulation data.',projectDownload:'Project data download started.',
+   reviewSaved:'Approval recorded for engineering review.',declineSaved:'Decline recorded.',fileReady:'The file is ready to check.',
+   importNote:'Choose a JSON measurements file from your device. Rule approval is required to check imported projects.',
+   invalid:'Choose a valid JSON file or correct the text. Use a file no larger than 1 MB.'
+ });
  const t=key=>copy[lang][key]??EgyptReport.messages[lang][key]??key;
  const valueText=value=>typeof value==='number'?String(Number(value.toFixed(6))):typeof value==='boolean'?(lang==='ar'?(value?'نعم':'لا'):(value?'Yes':'No')):String(value??'—');
  function download(name,text,type='text/plain;charset=utf-8'){
@@ -1253,23 +1364,31 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
    setTimeout(()=>{anchor.remove();URL.revokeObjectURL(url);},500);
  }
  function renderReport(){
+   $('report-empty').hidden=!!lastReport;
+   $('report').hidden=!lastReport;
+   $('download-report').hidden=!lastReport;
+   $('jump-samples').hidden=!lastReport;
+   $('export-project').disabled=!current;
+   $('undo').hidden=!session?.canUndo();
    if(!lastReport)return;
-   $('report-section').hidden=false;
-   $('report').className='show';
-   $('severity-filters').hidden=!!lastReport.blocked;
+   $('severity-filters').hidden=!!lastReport.blocked||lastReport.violations.length===0;
    if(lastReport.blocked){
      $('undo').disabled=true;
-     $('report').innerHTML='<div class="disclaimer">'+escape(t(lastReport.reason==='engineer-approval-required'?'blocked':'missingInput'))+'</div><p>'+escape(t('planning'))+'</p>';
+     $('report-summary').innerHTML='<div class="disclaimer">'+escape(t(lastReport.reason==='engineer-approval-required'?'blocked':'missingInput'))+'</div><p>'+escape(t('planning'))+'</p>';
+     $('report-findings').replaceChildren();
      return;
    }
    const report=lastReport,gate=report.gate;
-   let html='<p class="notice">'+escape(t('draft'))+'</p><div class="rep-summary">'+
-     [['total',report.counts.total],['critical',report.counts.critical],['major',report.counts.major],['reviewCount',report.reviews.length]].map(([label,count])=>'<div class="stat"><b>'+count+'</b><span>'+escape(t(label))+'</span></div>').join('')+'</div>';
-   html+='<div class="gate-box" id="gate"><h3>EG-06 · '+escape(gate['message_'+lang])+'</h3><div class="gate-measures">'+
+   const gateState=gate.exempt===true?'exempt':gate.exempt===false?'required':'unknown';
+   let overview='<p class="project-name">'+escape(report['project_name_'+lang])+'</p><div class="rep-summary">'+
+     [['total',report.counts.total],['critical',report.counts.critical],['major',report.counts.major],['reviewCount',report.reviews.length]].map(([label,count])=>'<div class="stat" data-stat="'+label+'"><b>'+count+'</b><span>'+escape(t(label))+'</span></div>').join('')+'</div>';
+   overview+='<div class="gate-box" id="gate" data-gate="'+gateState+'"><h3><bdi dir="ltr">EG-06</bdi> · '+escape(gate['message_'+lang])+'</h3><div class="gate-measures">'+
      [[t('gateHeight'),gate.measured.top_floor_m,'m'],[t('gateArea'),gate.measured.largest_floor_m2,'m²'],[t('gateBasement'),gate.measured.has_basement===false?t('noBasement'):gate.measured.basement_depth_m,'m']].map(([label,value,unit])=>'<p><strong>'+escape(label)+'</strong><br><span class="mono">'+escape(valueText(value))+' '+escape(typeof value==='string'?'':unit)+'</span></p>').join('')+'</div><strong>'+escape(gate['warning_'+lang])+'</strong></div>';
-   if(!report.fire_executed)html+='<p class="notice" id="fire-skip">'+escape(t('fireNotRun'))+' — '+escape(t(gate.exempt===true?'exempt':'unknownGate'))+'</p>';
-   html+='<p class="plan-box">'+escape(t('planning'))+'</p>';
-   if(report.guided)html+='<p class="notice">'+escape(t('guidedScope'))+'</p>';
+   if(!report.fire_executed)overview+='<p class="caption" id="fire-skip">'+escape(t('fireNotRun'))+' — '+escape(t(gate.exempt===true?'exempt':'unknownGate'))+'</p>';
+   overview+='<p class="caption">'+escape(t('draft'))+'</p>';
+   if(report.guided)overview+='<p class="caption">'+escape(t('guidedScope'))+'</p>';
+   $('report-summary').innerHTML=overview;
+   let html='';
    if(!report.violations.length)html+='<p>'+escape(t('noFindings'))+'</p>';
    const decisions = new Map(session.events().filter(event=>event.decision).map(event=>[event.violation_id,event.type]));
    for(const v of report.violations){
@@ -1281,7 +1400,7 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
        :explanation[lang==='ar'?2:3];
      html+='<article class="result fail violation" data-level="'+v.severity+'" data-violation-id="'+escape(v.violation_id)+'"><div class="r-head"><span class="r-id">'+v.rule_id+'</span><h3>'+escape(rule['name_'+lang])+'</h3>'+severityBadge(v.severity)+'</div>';
      html+='<p class="element-name">'+escape(v['element_description'+(lang==='en'?'_en':'')])+'</p>';
-     html+='<p class="status-note">'+escape(ruleStatus(rule))+'</p><dl class="evidence">'+v.evidence.map(e=>'<div><dt>'+escape(fieldLabel(e.field))+'</dt><dd>'+escape(t('measured'))+': <b>'+escape(measurementText(e.measured,e))+'</b> · '+escape(t('required'))+': <b>'+escape(measurementText(e.required,e))+'</b></dd></div>').join('')+'</dl>';
+     html+='<p class="status-note">'+escape(ruleStatus(rule))+'</p><dl class="evidence">'+v.evidence.map(e=>'<div><dt>'+escape(fieldLabel(e.field))+'</dt><dd><span>'+escape(t('measured'))+'<bdi class="value">'+escape(measurementText(e.measured,e))+'</bdi></span><span>'+escape(t('required'))+'<bdi class="value">'+escape(measurementText(e.required,e))+'</bdi></span></dd></div>').join('')+'</dl>';
      html+='<p><b>'+escape(t('citation'))+':</b> '+escape(v['code_citation'+(lang==='en'?'_en':'')])+'</p>';
      html+='<p><b>'+escape(t('why'))+'</b> '+escape(explanation[lang==='ar'?0:1])+'</p><p><b>'+escape(t('fix'))+':</b> '+escape(fix)+'</p>';
      if(decision)html+='<p class="decision-state">'+escape(t('decisionRecorded')+' · '+t(decision))+'</p>';
@@ -1289,8 +1408,8 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
      html+='</article>';
    }
    if(report.reviews.length)html+='<div class="notice"><h3>'+escape(t('reviewCount'))+'</h3>'+report.reviews.map(r=>'<p>'+escape(r.rule_id)+' · '+escape(r.element_unique_id||'—')+' · '+escape(t('reviewNote'))+'</p>').join('')+'</div>';
-   html+='<p id="filter-empty" hidden>'+escape(t('filterEmpty'))+'</p><div class="disclaimer">'+escape(t('disclaimer'))+'</div>';
-   $('report').innerHTML=html;
+   html+='<p id="filter-empty" hidden>'+escape(t('filterEmpty'))+'</p><p class="caption">'+escape(t('planning'))+'</p><p class="caption">'+escape(t('disclaimer'))+'</p>';
+   $('report-findings').innerHTML=html;
    $('report').querySelectorAll('[data-fix]').forEach(button=>button.addEventListener('click',()=>openPreview(button.dataset.fix)));
    $('undo').disabled=!auditReady||!session?.canUndo();
    applySeverityFilter();
@@ -1412,16 +1531,24 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
  function translate(){
    document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';document.title=t('title');
    document.querySelectorAll('[data-i18n]').forEach(el=>{el.textContent=t(el.dataset.i18n);});
-   $('language').textContent=lang==='ar'?'English':'العربية';renderReport();renderPreview();renderAudit();renderCatalogue();
+   document.querySelectorAll('[data-i18n-label]').forEach(el=>el.setAttribute('aria-label',t(el.dataset.i18nLabel)));
+   $('language').textContent=lang==='ar'?'English':'العربية';
+   $('language').lang=lang==='ar'?'en':'ar';
+   renderReport();renderPreview();renderAudit();renderCatalogue();
    assistant?.translate(lang);
    if($('error').dataset.message)$('error').textContent=t($('error').dataset.message);
    if($('preview-error').dataset.message)$('preview-error').textContent=t($('preview-error').dataset.message);
    if($('audit-error').dataset.message)$('audit-error').textContent=t($('audit-error').dataset.message);
+   for(const id of ['report-feedback','audit-feedback','import-feedback']){
+     if($(id).dataset.message)showError($(id).dataset.message,id);
+   }
  }
  function showError(key,target='error'){const element=$(target);element.dataset.message=key;element.textContent=key?t(key):'';}
  function run(){
    severityFilter='all';
    session=EgyptWorkflow.createSession(current,engine,{illustrative:isSample,onEvent:recordEvent});lastReport=session.report();lastReport.guided=current.guided===true;renderReport();renderCatalogue();
+   showError(lastReport.blocked?'':'reportReady','report-feedback');
+   $('report-section').focus({preventScroll:true});
    $('report-section').scrollIntoView({behavior:'auto',block:'start'});
  }
  function preset(key, selectedButtonId = 'preset-' + key){current=clone(EGYPT_SAMPLES[key]);isSample=true;$('project-json').value=JSON.stringify(current,null,2);showError('');
@@ -1440,6 +1567,9 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
    applySeverityFilter();
  }));
  $('rule-search').addEventListener('input',applyCatalogueSearch);
+ $('open-catalogue').addEventListener('click',()=>$('catalogue-section').showModal());
+ $('open-audit').addEventListener('click',()=>$('audit-section').showModal());
+ document.querySelectorAll('[data-close]').forEach(button=>button.addEventListener('click',()=>$(button.dataset.close).close()));
  $('language').addEventListener('click',()=>{lang=lang==='ar'?'en':'ar';translate();});
  $('run-import').addEventListener('click',()=>{
    try{current=parseProject($('project-json').value);isSample=false;showError('');run();}
@@ -1447,31 +1577,48 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
  });
  $('import-file').addEventListener('change',async event=>{
    const file=event.target.files[0];if(!file)return;
-   try{if(file.size>1024*1024)throw Error('size');const text=await file.text();parseProject(text);$('project-json').value=text;showError('');}
-   catch{showError('invalid');}
+   try{if(file.size>1024*1024)throw Error('size');const text=await file.text();parseProject(text);$('project-json').value=text;showError('');showError('fileReady','import-feedback');}
+   catch{showError('','import-feedback');showError('invalid');}
  });
- $('export-project').addEventListener('click',()=>{if(current)download('project.json',JSON.stringify(current,null,2),'application/json');});
- $('download-report').addEventListener('click',()=>{if(lastReport)download('egyptian-code-report-'+lang+'.md',EgyptReport.markdown(lastReport,lang));});
+ $('export-project').addEventListener('click',()=>{
+   if(current){download('project.json',JSON.stringify(current,null,2),'application/json');showError('projectDownload','import-feedback');}
+ });
+ $('download-report').addEventListener('click',()=>{
+   if(lastReport){download('egyptian-code-report-'+lang+'.md',EgyptReport.markdown(lastReport,lang));showError('reportDownload','report-feedback');}
+ });
  $('approve').addEventListener('click',()=>{
-   if(!$('actor').value.trim()){showError('actorRequired','preview-error');return;}
-   try{lastReport=session.approve(pendingProposal.token,$('actor').value.trim());current=session.snapshot();lastReport.guided=current.guided===true;$('project-json').value=JSON.stringify(current,null,2);$('preview-dialog').close();pendingProposal=null;renderReport();}
+   if(!$('actor').value.trim()){showError('actorRequired','preview-error');$('actor').focus();return;}
+   try{
+     const reviewOnly=pendingProposal.reviewOnly;
+     lastReport=session.approve(pendingProposal.token,$('actor').value.trim());
+     current=session.snapshot();
+     lastReport.guided=current.guided===true;
+     $('project-json').value=JSON.stringify(current,null,2);
+     $('preview-dialog').close();
+     pendingProposal=null;
+     renderReport();
+     showError(reviewOnly?'reviewSaved':'previewChanged','report-feedback');
+     $('report-section').focus();
+   }
    catch{showError('missingInput','preview-error');}
  });
  $('decline').addEventListener('click',()=>{
-   if(!$('actor').value.trim()){showError('actorRequired','preview-error');return;}
-   session.decline(pendingProposal.token,$('actor').value.trim());pendingProposal=null;$('preview-dialog').close();renderReport();
+   if(!$('actor').value.trim()){showError('actorRequired','preview-error');$('actor').focus();return;}
+   session.decline(pendingProposal.token,$('actor').value.trim());pendingProposal=null;$('preview-dialog').close();renderReport();showError('declineSaved','report-feedback');$('report-section').focus({preventScroll:true});
  });
  $('preview-dialog').addEventListener('close',()=>{pendingProposal=null;});
  $('preview-close').addEventListener('click',()=>$('preview-dialog').close());
  $('undo').addEventListener('click',()=>{
    if(!$('actor').value.trim()){showError('actorRequired');return;}
-   session.undoLast($('actor').value.trim());current=session.snapshot();lastReport=session.report();lastReport.guided=current.guided===true;$('project-json').value=JSON.stringify(current,null,2);renderReport();
+   session.undoLast($('actor').value.trim());current=session.snapshot();lastReport=session.report();lastReport.guided=current.guided===true;$('project-json').value=JSON.stringify(current,null,2);renderReport();showError('undoDone','report-feedback');
  });
  $('clear-audit').addEventListener('click',()=>{
    session?.clearHistory();
    try{localStorage.removeItem('egyptian-code-audit-v1');}catch{}
    initializeAudit('auditCleared');
+   showError('','audit-feedback');
  });
+ $('download-audit').addEventListener('click',()=>{if(auditUrl)showError('auditDownload','audit-feedback');});
  assistant=EgyptAssistant.mount(engine,project=>{
    current=project;isSample=true;
    $('project-json').value=JSON.stringify(current,null,2);
@@ -1482,7 +1629,8 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
    if($('preview-dialog').open)$('preview-dialog').close();
    session=null;current=null;lastReport=null;
    $('project-json').value='';
-   $('report-section').hidden=true;
+   showError('','report-feedback');
+   showError('','audit-feedback');
    document.querySelectorAll('#samples button').forEach(button=>button.setAttribute('aria-pressed','false'));
    showError('');
    initializeAudit();

@@ -19,16 +19,25 @@
 </head>
 <body>
 <div class="wrap">
-  <header class="hero">
-    <div class="toolbar"><span class="tag" data-i18n="version"></span><button class="btn small" id="language" type="button">English</button></div>
-    <h1 data-i18n="title"></h1>
-    <p class="lede" data-i18n="intro"></p>
-    <div class="disclaimer" data-i18n="appDisclaimer">الفحص ليس شهادة مطابقة — القرار النهائي للمهندس المسؤول</div>
-    <p class="privacy" data-i18n="privacy"></p>
+  <header class="app-header">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">⌑</span>
+      <div><h1 data-i18n="title">فاحص الكود المصري</h1><p class="lede" data-i18n="intro">راجع قياسات مشروع سكني مقابل الكود المصري.</p></div>
+    </div>
+    <button class="btn quiet" id="language" type="button" lang="en">English</button>
   </header>
+  <div class="disclaimer page-disclaimer" data-i18n="appDisclaimer">الفحص ليس شهادة مطابقة — القرار النهائي للمهندس المسؤول</div>
+  <nav class="section-nav" data-i18n-label="navigation">
+    <a class="btn quiet" href="#report-section" data-i18n="report">تقرير الفحص</a>
+    <button type="button" class="btn quiet" id="open-catalogue" aria-haspopup="dialog" data-i18n="catalogue">كتالوج القواعد</button>
+    <button type="button" class="btn quiet" id="open-audit" aria-haspopup="dialog" data-i18n="audit">سجل القرارات</button>
+  </nav>
   <main class="workspace">
     <aside class="assistant-panel" aria-labelledby="assistant-title">
-      <header class="assistant-header"><h2 id="assistant-title" data-i18n="assistantTitle"></h2><button type="button" class="btn small" id="assistant-reset" data-i18n="assistantReset"></button></header>
+      <header class="assistant-header">
+        <div><h2 id="assistant-title" data-i18n="assistantTitle">مساعد الفحص</h2><p id="assistant-progress"></p></div>
+        <button type="button" class="btn quiet" id="assistant-reset" data-i18n="assistantReset"></button>
+      </header>
       <ol id="assistant-log" class="assistant-log" aria-live="polite" aria-relevant="additions text"></ol>
       <form id="assistant-form" novalidate autocomplete="off">
         <div id="assistant-fields" class="assistant-fields"></div>
@@ -38,11 +47,36 @@
           <button type="button" class="btn" id="assistant-next" hidden></button>
         </div>
       </form>
+      <p class="assistant-privacy" data-i18n="privacy"></p>
     </aside>
     <div class="workspace-main">
-    <section aria-labelledby="samples-title">
+    <section id="report-section" class="surface report-panel" aria-labelledby="report-title" tabindex="-1">
+      <div class="toolbar report-toolbar">
+        <h2 id="report-title" data-i18n="report">تقرير الفحص</h2>
+        <div class="actions report-actions">
+          <a class="btn quiet" id="jump-samples" href="#sample-projects" data-i18n="samples" hidden></a>
+          <button class="btn quiet" type="button" id="undo" data-i18n="undo" hidden></button>
+          <button class="btn" id="download-report" data-i18n="download" type="button" hidden></button>
+        </div>
+      </div>
+      <div id="report-empty">
+        <h3 data-i18n="emptyTitle">النتيجة هتظهر هنا</h3>
+        <p data-i18n="emptyGuide">ابدأ بإدخال ارتفاع أعلى دور في مساعد الفحص، أو جرّب مشروعًا توضيحيًا.</p>
+      </div>
+      <p id="report-feedback" class="feedback" role="status"></p>
+      <div id="report" hidden>
+        <div id="report-summary"></div>
+        <div id="severity-filters" class="filter-bar" role="group" aria-labelledby="filter-label">
+          <span id="filter-label" data-i18n="filterLabel"></span>
+          <button class="btn quiet" type="button" data-severity="all" aria-pressed="true" data-i18n="filterAll"></button>
+          <button class="btn quiet" type="button" data-severity="critical" aria-pressed="false" data-i18n="critical"></button>
+          <button class="btn quiet" type="button" data-severity="major" aria-pressed="false" data-i18n="major"></button>
+        </div>
+        <div id="report-findings"></div>
+      </div>
+    </section>
+    <section id="sample-projects" class="surface samples-panel" aria-labelledby="samples-title" tabindex="-1">
       <h2 id="samples-title" data-i18n="samples"></h2>
-      <p class="sec-sub" data-i18n="draft"></p>
       <div class="sample-grid" id="samples">
         <button class="btn" id="preset-ok" type="button" data-i18n="ok" aria-pressed="false"></button>
         <button class="btn" id="preset-deep-basement" type="button" data-i18n="deepBasement" aria-pressed="false"></button>
@@ -55,25 +89,24 @@
         <input id="import-file" type="file" accept=".json,application/json">
         <label for="project-json" data-i18n="jsonData"></label>
         <textarea id="project-json" dir="ltr" rows="10" spellcheck="false"></textarea>
-        <div class="actions"><button type="button" class="btn primary" id="run-import" data-i18n="run"></button><button type="button" class="btn" id="export-project" data-i18n="exportProject"></button></div>
+        <div class="actions"><button type="button" class="btn primary" id="run-import" data-i18n="run"></button><button type="button" class="btn" id="export-project" data-i18n="exportProject" disabled></button></div>
+        <p id="import-feedback" class="feedback" role="status"></p>
       </details>
       <p id="error" role="alert"></p>
     </section>
-    <section id="report-section" aria-labelledby="report-title" hidden>
-      <div class="toolbar"><h2 id="report-title" data-i18n="report"></h2><button class="btn" id="download-report" data-i18n="download" type="button"></button></div>
-      <div id="severity-filters" class="filter-bar" role="group" aria-labelledby="filter-label">
-        <span id="filter-label" data-i18n="filterLabel"></span>
-        <button class="btn small" type="button" data-severity="all" aria-pressed="true" data-i18n="filterAll"></button>
-        <button class="btn small" type="button" data-severity="critical" aria-pressed="false" data-i18n="critical"></button>
-        <button class="btn small" type="button" data-severity="major" aria-pressed="false" data-i18n="major"></button>
-      </div>
-      <div id="report" aria-live="polite"></div>
-      <div class="actions"><button class="btn" type="button" id="undo" data-i18n="undo" disabled></button></div>
-    </section>
-    <section id="catalogue-section"><h2 data-i18n="catalogue"></h2><p data-i18n="catalogueNote"></p><label for="rule-search" data-i18n="ruleSearch"></label><input id="rule-search" type="search" autocomplete="off"><p id="rule-search-count" role="status"></p><div id="rules-catalogue" class="rules-grid"></div></section>
-    <section id="audit-section">
+    </div>
+  </main>
+  <dialog id="catalogue-section" class="detail-dialog" aria-labelledby="catalogue-title">
+    <div class="toolbar dialog-toolbar"><h2 id="catalogue-title" data-i18n="catalogue"></h2><button class="btn quiet" type="button" data-close="catalogue-section" data-i18n="close"></button></div>
+    <p data-i18n="catalogueNote"></p>
+    <label for="rule-search" data-i18n="ruleSearch"></label>
+    <input id="rule-search" type="search" autocomplete="off" autofocus>
+    <p id="rule-search-count" role="status"></p>
+    <div id="rules-catalogue" class="rules-grid"></div>
+  </dialog>
+  <dialog id="audit-section" class="detail-dialog" aria-labelledby="audit-title">
+      <div class="toolbar dialog-toolbar"><h2 id="audit-title" data-i18n="audit"></h2><button class="btn quiet" type="button" data-close="audit-section" data-i18n="close"></button></div>
       <div class="toolbar">
-        <h2 data-i18n="audit"></h2>
         <div class="audit-actions">
           <a id="download-audit" class="btn" role="button" download="egyptian-code-audit.json" aria-disabled="true" data-i18n="downloadAudit"></a>
           <button id="clear-audit" class="btn" type="button" data-i18n="clearAudit"></button>
@@ -82,17 +115,15 @@
       <p data-i18n="auditLimits"></p>
       <p id="audit-state" role="status"></p>
       <p id="audit-error" role="alert"></p>
+      <p id="audit-feedback" class="feedback" role="status"></p>
       <ol id="audit-events"></ol>
-    </section>
-    </div>
-  </main>
+  </dialog>
   <dialog id="preview-dialog" aria-labelledby="preview-title">
-    <h2 id="preview-title" data-i18n="preview"></h2>
+    <div class="toolbar dialog-toolbar"><h2 id="preview-title" data-i18n="preview"></h2><button type="button" class="btn quiet" id="preview-close" data-i18n="close"></button></div>
     <div id="preview-content"></div>
     <div class="field"><label for="actor" data-i18n="actor"></label><input id="actor" type="text" maxlength="120" autocomplete="off"></div>
-    <div class="actions"><button class="btn primary" id="approve" type="button" data-i18n="approve"></button><button class="btn" id="decline" type="button" data-i18n="decline"></button></div>
-    <button type="button" class="btn small" id="preview-close" data-i18n="previewClose"></button>
-    <p id="preview-error" role="alert"></p>
+    <div class="actions"><button class="btn primary" id="approve" type="button" data-i18n="approve" aria-describedby="preview-error"></button><button class="btn" id="decline" type="button" data-i18n="decline" aria-describedby="preview-error"></button></div>
+    <p id="preview-error" class="field-error" role="alert"></p>
   </dialog>
   <footer><p data-i18n="footer"></p></footer>
 </div>

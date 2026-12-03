@@ -11,7 +11,7 @@
   ];
   const yesNo = [['yes','نعم','Yes'],['no','لا','No']];
   const steps = [
-    {key:'top_floor_m', question:pair('نبدأ ببوابة الحريق EG-06. ما ارتفاع أعلى دور عن منسوب الشارع؟','Let’s start with fire gate EG-06. What is the top floor height above street level?'), fields:[number('top_floor_m','الارتفاع بالمتر','Height (m)',{zero:true})]},
+    {key:'top_floor_m', question:pair('ما ارتفاع أعلى دور عن منسوب الشارع؟','What is the top floor height above street level?'), fields:[number('top_floor_m','الارتفاع بالمتر','Height (m)',{zero:true})]},
     {key:'largest_floor_m2', question:pair('ما مساحة أكبر دور، بما في ذلك البدروم إن وُجد؟','What is the largest floor area, including the basement if present?'), fields:[number('largest_floor_m2','المساحة بالمتر المربع','Area (m²)')]},
     {key:'basement_depth_m', question:pair('ما عمق البدروم تحت منسوب الشارع؟ اكتب 0 إذا لم يوجد بدروم.','How deep is the basement below street level? Enter 0 if there is no basement.'), fields:[number('basement_depth_m','العمق بالمتر','Depth (m)',{zero:true})]},
     {key:'rooms', question:pair('أضف قياسات الغرف واحدة واحدة.','Add your room measurements one room at a time.'), fields:[
@@ -54,6 +54,10 @@
     en:{intro:'I’ll review entered measurements using draft rules for residential buildings.', send:'Send answer', add:'Check item', next:'Continue', skip:'Skip for review', finish:'Show report', select:'Choose', numeric:'Enter a valid number in the indicated unit.', required:'Complete the required fields.', empty:'Enter at least one measurement or skip this step.', saved:'Measurement recorded.', skipped:'Measurements left for review.', result:'illustrative findings', review:'items for review', done:'Your report is ready. Review the cards and proposed measurements.', at:'Now', room:'Room', stair:'Stair', door:'Door', corridor:'Escape corridor', exit:'Exit door', floor:'Floor'}
   };
   const byId = id => document.getElementById(id);
+  const progress = {
+    ar:['بوابة الحريق EG-06 · الارتفاع','بوابة الحريق EG-06 · المساحة','بوابة الحريق EG-06 · البدروم','قياسات الغرف','قياسات السلالم','قياسات الأبواب','قياسات الهروب'],
+    en:['Fire gate EG-06 · Height','Fire gate EG-06 · Area','Fire gate EG-06 · Basement','Room measurements','Stair measurements','Door measurements','Egress measurements']
+  };
   const displayNumber = input => input.trim()
     .replace(/[٠-٩۰-۹]/g, digit => String(digit.charCodeAt(0) & 15))
     .replace(/[٫,]/g, '.').replace(/٬/g, '');
@@ -74,7 +78,7 @@
         name_ar:'مشروع من المحادثة', name_en:'Guided project', rooms:[], stairs:[], doors:[], projections:[],
         escape_elements:[], exit_floors:[], escape_doors:[], unit_travel:[], stair_ventilation:[]
       }};
-      addMessage(pair(labels.ar.intro,labels.en.intro));
+      transcript.replaceChildren();
       question();
       drawForm();
       drawMessages();
@@ -83,15 +87,15 @@
       state.messages.push({text, from});
     }
     function question() {
-      addMessage(steps[state.step].question);
+      addMessage(steps[state.step].question,'current-question');
     }
-    function drawMessages() {
-      transcript.replaceChildren(...state.messages.map(({text,from}) => {
-        const item = document.createElement('li');
-        item.className = 'chat-bubble '+from;
-        item.textContent = text[lang];
-        return item;
-      }));
+    function drawMessages(retranslate=false) {
+      state.messages.forEach(({text,from},index)=>{
+        let item=transcript.children[index];
+        if(!item){item=document.createElement('li');item.textContent=text[lang];transcript.append(item);}
+        else if(retranslate)item.textContent=text[lang];
+        item.className='chat-bubble '+(index===state.messages.length-1||from==='user'?from:'');
+      });
       transcript.scrollTop = transcript.scrollHeight;
     }
     function shown(field, value) {
@@ -113,6 +117,9 @@
       const values = keepValues ? Object.fromEntries(new FormData(form)) : {};
       fields.replaceChildren();
       form.hidden = state.done;
+      byId('assistant-progress').textContent=state.done
+        ?(lang==='ar'?'تقرير الفحص جاهز':'Check report ready')
+        :progress[lang][state.step];
       if (state.done) return;
       const step = steps[state.step];
       for (const field of step.fields) {
@@ -127,8 +134,10 @@
         } else {
           input.inputMode = field.integer?'numeric':'decimal';
           input.maxLength = 24;
+          input.dir = 'auto';
         }
         input.value = values[field.key] || '';
+        input.setAttribute('aria-describedby','assistant-error');
         label.append(input);
         fields.append(label);
       }
@@ -143,20 +152,21 @@
     function parse() {
       const data = new FormData(form);
       const answer = {};
+      const invalid=(message,field)=>Object.assign(new Error(message),{field});
       for (const field of steps[state.step].fields) {
         if (!data.has(field.key)) continue;
         const raw = data.get(field.key).trim();
         if (!raw && field.optional) continue;
-        if (!raw) throw Error('required');
+        if (!raw) throw invalid('required',field.key);
         if (field.options) {
-          if (!field.options.some(option => option.value===raw)) throw Error('required');
+          if (!field.options.some(option => option.value===raw)) throw invalid('required',field.key);
           answer[field.key] = raw;
           continue;
         }
         const decimal = displayNumber(raw);
         const value = Number(decimal);
         if (!/^(?:\d+(?:\.\d+)?|\.\d+)$/.test(decimal) || !Number.isFinite(value) ||
-          (!field.zero && value<=0) || (field.integer && !Number.isSafeInteger(value))) throw Error('numeric');
+          (!field.zero && value<=0) || (field.integer && !Number.isSafeInteger(value))) throw invalid('numeric',field.key);
         answer[field.key] = value;
       }
       if (!Object.keys(answer).length) throw Error('empty');
@@ -204,7 +214,7 @@
         const format=(e,value)=>EgyptReport.formatMeasurement(value,e.unit,e.field,l);
         const measurements=findings.flatMap(finding=>finding.evidence.map(e=>
           finding.rule_id+' · '+format(e,e.measured)+' → '+format(e,e.required))).join('\n');
-        return [l,findings.length+' '+labels[l].result+' · '+reviews+' '+labels[l].review+(measurements?'\n'+measurements:'')];
+        return [l,labels[l].saved+' '+findings.length+' '+labels[l].result+' · '+reviews+' '+labels[l].review+(measurements?'\n'+measurements:'')];
       }));
     }
     form.addEventListener('submit', event => {
@@ -212,7 +222,15 @@
       if (!enabled || state.done) return;
       let answer;
       try { answer = parse(); }
-      catch (error) { state.error = error.message; byId('assistant-error').textContent = labels[lang][state.error]; return; }
+      catch (error) {
+        state.error=error.message;
+        const input=form.elements.namedItem(error.field);
+        form.querySelector('[aria-invalid="true"]')?.removeAttribute('aria-invalid');
+        input?.setAttribute('aria-invalid','true');
+        input?.focus();
+        byId('assistant-error').textContent=labels[lang][state.error];
+        return;
+      }
       state.error = null;
       const step = steps[state.step];
       const reply = Object.fromEntries(['ar','en'].map(l=>[l,step.fields.filter(field=>Object.hasOwn(answer,field.key)).map(field=>{
@@ -262,7 +280,7 @@
     byId('assistant-reset').addEventListener('click',()=>{onReset();reset();});
     reset();
     return {
-      translate(nextLanguage) {lang=nextLanguage;drawForm(true);drawMessages();},
+      translate(nextLanguage) {lang=nextLanguage;drawForm(true);drawMessages(true);},
       setEnabled(value) {enabled=value;drawForm(true);}
     };
   }

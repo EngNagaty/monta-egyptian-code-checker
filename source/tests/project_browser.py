@@ -6,6 +6,17 @@ import re
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
+CONTRAST = """(element) => {
+    const style = getComputedStyle(element);
+    const luminance = (color) => {
+        const channels = color.match(/[0-9.]+/g).slice(0, 3).map(value => Number(value) / 255);
+        const linear = channels.map(value => value <= .04045 ? value / 12.92 : ((value + .055) / 1.055) ** 2.4);
+        return linear[0] * .2126 + linear[1] * .7152 + linear[2] * .0722;
+    };
+    const colors = [luminance(style.color), luminance(style.backgroundColor)].sort((a, b) => b - a);
+    return (colors[0] + .05) / (colors[1] + .05);
+}"""
+
 parser = argparse.ArgumentParser()
 parser.add_argument('--stage', default='T08')
 parser.add_argument('--html', default='index.html')
@@ -32,7 +43,29 @@ with sync_playwright() as p:
         page.route('http://**/*', deny)
         page.route('https://**/*', deny)
         target = args.url or Path(args.html).resolve().as_uri()
-        response = page.goto(target, wait_until='networkidle')
+        first_view = {}
+        for width, height in [(1440, 900), (390, 700), (320, 600)]:
+            page.set_viewport_size({'width': width, 'height': height})
+            started = time.perf_counter()
+            response = page.goto(target, wait_until='domcontentloaded', timeout=10000)
+            page.locator('#assistant-send').wait_for(timeout=9000)
+            page.locator('#chat-top_floor_m').wait_for(timeout=9000)
+            page.screenshot(path=str(output / f'first-view-{width}.png'))
+            for selector in ['h1', '.lede', '#chat-top_floor_m', '#assistant-send', '#report-title']:
+                element = page.locator(selector)
+                bounds = element.bounding_box()
+                assert bounds and bounds['y'] >= 0 and bounds['y'] + bounds['height'] <= height, (width, height, selector, bounds)
+            assert 'الكود المصري' in page.locator('h1').inner_text()
+            assert 'ارتفاع أعلى دور' in page.locator('#assistant-log').inner_text()
+            assert 'تقرير الفحص' in page.locator('#report-title').inner_text()
+            if width == 1440:
+                assert page.locator('.assistant-panel').bounding_box()['x'] > page.locator('#report-section').bounding_box()['x']
+            assert not page.locator('#catalogue-section').is_visible() and not page.locator('#audit-section').is_visible()
+            assert page.locator('#assistant-send').bounding_box()['height'] >= 44
+            elapsed = round((time.perf_counter() - started) * 1000, 1)
+            assert elapsed < 10000
+            first_view[f'{width}x{height}'] = elapsed
+        page.set_viewport_size({'width': 1440, 'height': 1000})
         if args.url:
             assert response and response.status == 200 and page.url == args.url
             assert response.body() == Path(args.html).read_bytes(), 'Published HTML differs from tested bundle'
@@ -44,11 +77,18 @@ with sync_playwright() as p:
         page.locator('.violation').first.wait_for(state='visible', timeout=5000)
         assert page.locator('.violation').count() == 19
         assert 'لا شهادة امتثال' in page.locator('#report').inner_text()
+        page.locator('#open-catalogue').focus()
+        page.keyboard.press('Enter')
+        assert page.locator('#catalogue-section').is_visible()
+        assert page.locator('#rule-search').evaluate('(input) => document.activeElement === input')
         assert page.locator('[data-rule="EG-01"] .badge.sev.major').inner_text() == 'كبيرة'
         for rule in ('EG-07', 'EG-08', 'EG-09', 'EG-10'):
             assert page.locator('[data-rule="' + rule + '"]').inner_text().count('ECP 305') == 1
         assert 'blocked' not in page.locator('#rules-catalogue').inner_text()
         assert 'طول المسار' in page.locator('[data-rule="EG-19"] .notice').inner_text()
+        page.keyboard.press('Escape')
+        assert not page.locator('#catalogue-section').is_visible()
+        assert page.locator('#open-catalogue').evaluate('(button) => button === document.activeElement')
         evidence = page.locator('#report .evidence').all_inner_texts()
         assert any('35%' in text for text in evidence)
         assert any('15 درجة' in text for text in evidence)
@@ -70,6 +110,7 @@ with sync_playwright() as p:
             assert json.loads(page.locator('#project-json').input_value()) == before
             page.locator('#approve').click()
             assert page.locator('#preview-error').inner_text()
+            assert page.locator('#actor').evaluate('(input) => document.activeElement === input')
             assert json.loads(page.locator('#project-json').input_value()) == before
             page.locator('#actor').fill('Illustrative operator')
             assert page.locator('#actor').input_value() == 'Illustrative operator', 'Operator must be editable inside the modal'
@@ -79,6 +120,7 @@ with sync_playwright() as p:
             expected['doors'][0]['clear_width_m'] = 0.80
             assert after == expected, json.dumps({'actor': page.locator('#actor').input_value(), 'preview_error': page.locator('#preview-error').inner_text(), 'modal_open': page.locator('#preview-dialog').is_visible(), 'actual_door_width': after['doors'][0]['clear_width_m']}, ensure_ascii=True)
             assert page.locator('.violation').count() == 18
+            assert 'تم حفظ التعديل' in page.locator('#report-feedback').inner_text()
             assert 'تغيير معتمد' in page.locator('#audit-events').inner_text()
             page.locator('#undo').click()
             assert json.loads(page.locator('#project-json').input_value()) == before
@@ -108,6 +150,7 @@ with sync_playwright() as p:
                 sample_timings[key] = elapsed
         page.screenshot(path=str(output / 'report-ar.png'), full_page=True)
         if args.stage in ['T12', 'T13', 'final']:
+            page.locator('#open-audit').click()
             with page.expect_download() as audit_info:
                 page.locator('#download-audit').click()
             audit_path = output / 'audit.json'
@@ -118,10 +161,12 @@ with sync_playwright() as p:
             assert all(len(entry['event']['model_digest']) == 64 for entry in audit_records)
             assert all(len(entry['event']['rule_versions']) == 20 for entry in audit_records)
             assert any(entry['event']['type'] == 'fix_approved' for entry in audit_records)
+            page.locator('[data-close="audit-section"]').click()
         if args.stage in ['T13', 'final']:
             page.locator('#language').click()
             assert page.locator('html').get_attribute('lang') == 'en'
             assert page.locator('html').get_attribute('dir') == 'ltr'
+            assert page.locator('.assistant-panel').bounding_box()['x'] < page.locator('#report-section').bounding_box()['x']
             body_text = page.locator('body').inner_text().replace('العربية', '')
             assert not re.search(r'[\u0621-\u064a]', body_text), 'Untranslated Arabic prose in English interface'
             with page.expect_download() as english_info:
@@ -156,7 +201,7 @@ with sync_playwright() as p:
             page.locator('#run-import').click()
             assert page.locator('#error').inner_text()
             page.locator('#language').click()
-            assert 'Cannot read' in page.locator('#error').inner_text()
+            assert 'valid JSON' in page.locator('#error').inner_text()
             page.locator('#preset-bad').click()
             assert not errors, errors
             assert not requests, requests
@@ -168,6 +213,7 @@ with sync_playwright() as p:
             assert page.locator('.violation:visible').count() == 15
             page.locator('[data-severity="all"]').click()
             assert page.locator('.violation:visible').count() == 19
+            page.locator('#open-catalogue').click()
             page.locator('#rule-search').fill('EG-06')
             assert page.locator('#rules-catalogue .rule:visible').count() == 1
             assert page.locator('[data-rule="EG-06"]').is_visible()
@@ -175,6 +221,7 @@ with sync_playwright() as p:
             assert page.locator('[data-rule="EG-05"]').is_visible()
             page.locator('#rule-search').clear()
             assert page.locator('#rules-catalogue .rule:visible').count() == 20
+            page.locator('[data-close="catalogue-section"]').click()
 
             def enter(field, value):
                 page.locator('#chat-' + field).fill(value)
@@ -203,8 +250,16 @@ with sync_playwright() as p:
             enter('top_floor_m', '-2')
             page.locator('#assistant-send').click()
             assert page.locator('#assistant-error').inner_text()
+            assert page.locator('#chat-top_floor_m').get_attribute('aria-invalid') == 'true'
+            enter('top_floor_m', '١٢')
+            page.locator('#language').click()
+            assert page.locator('#chat-top_floor_m').input_value() == '١٢'
+            assert page.locator('html').get_attribute('dir') == 'ltr'
+            page.locator('#language').click()
+            assert page.locator('#chat-top_floor_m').input_value() == '١٢'
             enter('top_floor_m', '12')
             submit_answer()
+            assert 'تم تسجيل القياس' in page.locator('#assistant-log').inner_text()
             enter('largest_floor_m2', '350')
             submit_answer()
             enter('basement_depth_m', '0')
@@ -269,6 +324,7 @@ with sync_playwright() as p:
             assert 'تغيير مرفوض' in page.locator('#audit-events').inner_text()
             assert not errors, errors
             assert not requests, requests
+            page.locator('#open-audit').click()
             with page.expect_download() as decision_audit:
                 page.locator('#download-audit').click()
             audit_file = output / 'decision-audit.json'
@@ -282,13 +338,25 @@ with sync_playwright() as p:
             assert page.locator('#audit-events li').count() == 0
             assert page.locator('#download-audit').get_attribute('href') is None
             assert page.locator('#project-json').input_value() == snapshot
+            page.locator('[data-close="audit-section"]').click()
             page.locator('#preset-bad').click()
+            page.locator('#open-audit').click()
             with page.expect_download() as restarted_audit:
                 page.locator('#download-audit').click()
             restart_path = output / 'new-session-audit.json'
             restarted_audit.value.save_as(str(restart_path))
             restarted = json.loads(restart_path.read_text(encoding='utf-8'))
             assert len(restarted) == 1 and restarted[0]['sequence'] == 1
+            page.locator('[data-close="audit-section"]').click()
+            for scheme in ['dark', 'light']:
+                page.emulate_media(color_scheme=scheme, reduced_motion='reduce')
+                page.locator('#preset-ok').click()
+                assert page.locator('#gate').get_attribute('data-gate') == 'exempt'
+                for selector in ['#gate', '#assistant-send']:
+                    assert page.locator(selector).evaluate(CONTRAST) >= 4.5, (scheme, selector)
+                page.locator('#preset-bad').click()
+                for selector in ['.stat[data-stat="critical"]', '.stat[data-stat="major"]']:
+                    assert page.locator(selector).evaluate(CONTRAST) >= 4.5, (scheme, selector)
             # A malformed log left by an older release must not affect a fresh page.
             page.evaluate("localStorage.setItem('egyptian-code-audit-v1','invalid legacy data')")
             page.reload(wait_until='networkidle')
@@ -297,6 +365,7 @@ with sync_playwright() as p:
             assert page.locator('#preset-bad').is_enabled()
             assert not errors, errors
         result = {'stage': args.stage, 'url': args.url, 'passed': True, 'violations': 19,
+                  'first_view_cues_ms': first_view,
                   'downloaded_findings': report_text.count('\n## EG-'), 'page_errors': errors,
                   'external_requests': requests, 'sample_timings_ms': sample_timings}
         (output / (args.stage + '.json')).write_text(json.dumps(result, indent=2), encoding='utf-8')
